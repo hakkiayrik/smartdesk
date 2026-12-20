@@ -5,6 +5,16 @@ cd "$(dirname "$0")"
 umask 077
 case "${1:-pair}" in
   pair|revoke) node desk.cjs "${1:-pair}" ;;
+  calendar)
+    if [ "${2:-}" = "off" ]; then
+      node desk.cjs calendar-off
+    else
+      read -rsp 'Google Takvim gizli iCal adresi / Secret iCal URL (hidden)  ' address
+      echo
+      printf '%s' "$address" | node desk.cjs calendar
+      unset address
+    fi
+    ;;
   todoist)
     echo 'Todoist → Ayarlar → Entegrasyonlar → Geliştirici'
     read -rsp 'API anahtarını yapıştırıp Enter’a bas (gizli giriş)  ' key
@@ -23,5 +33,5 @@ case "${1:-pair}" in
     systemctl --user daemon-reload
     systemctl --user enable --now smartdesk-sensor.timer
     ;;
-  *) echo './bagla [pair|todoist|sensor|revoke]'; exit 1 ;;
+  *) echo './bagla [pair|calendar [off]|todoist|sensor|revoke]'; exit 1 ;;
 esac

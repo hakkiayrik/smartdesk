@@ -1,6 +1,7 @@
 /* This device can stay in bedside mode while the same board is edited elsewhere. */
 window.createStandby = function (ui) {
   'use strict';
+  var T = window.SmartLang.text;
   var el = ui.el,
     cards = el('cards'),
     clock = el('station-clock');
@@ -111,7 +112,7 @@ window.createStandby = function (ui) {
       var label = ui.formatted(date);
       if (el('station-date').textContent !== label) el('station-date').textContent = label;
     }
-    var title = time.slice(0, 5) + (digital ? ' · Analog saate geç' : ' · Dijital saate geç');
+    var title = time.slice(0, 5) + (digital ? ' ' + T('· Analog saate geç') : ' ' + T('· Dijital saate geç'));
     if (clock.getAttribute('aria-label') !== title) clock.setAttribute('aria-label', title);
   }
   function clockStyle() {

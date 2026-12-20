@@ -2,7 +2,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const os = require('node:os');
+const pairing = require('./pairing.cjs');
 const sky = require('./sky.js');
 const rss = require('./rss.cjs');
 const desk = require('./desk.cjs');
@@ -11,6 +11,7 @@ const port = Number(process.env.SMARTDESK_PORT || 8787);
 const files = new Map([
   ['/', 'text/html; charset=utf-8'],
   ['/style.css', 'text/css; charset=utf-8'],
+  ['/language.js', 'application/javascript; charset=utf-8'],
   ['/sky.js', 'application/javascript; charset=utf-8'],
   ['/news.js', 'application/javascript; charset=utf-8'],
   ['/desk.js', 'application/javascript; charset=utf-8'],
@@ -71,7 +72,7 @@ const server = http.createServer((request, response) => {
   const url = request.url.split('?')[0];
   response.setHeader('X-Frame-Options', 'DENY');
   response.setHeader('Referrer-Policy', 'no-referrer');
-  if (/^\/api\/(pair|unpair|board|room|markets|todoist)$/.test(url))
+  if (/^\/api\/(pair|invite|unpair|board|room|markets|todoist|gcal)$/.test(url))
     return desk.api(request, response, url, host + ':' + port);
   if (url === '/api/news') return rss.api(request, response, host + ':' + port);
   if (url === '/api/media' && media) return media(request, response, host + ':' + port);
@@ -107,9 +108,7 @@ const server = http.createServer((request, response) => {
     });
   } else response.writeHead(404).end();
 });
-const interfaces = os.networkInterfaces();
-const wifi = (interfaces.en0 || []).find((i) => i.family === 'IPv4' && !i.internal);
-const host = process.env.SMARTDESK_HOST || (wifi ? wifi.address : '127.0.0.1');
+const host = pairing.defaultHost();
 server.on('error', (err) => {
   console.error(
     err.code === 'EADDRINUSE'

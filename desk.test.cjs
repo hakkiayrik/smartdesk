@@ -85,3 +85,54 @@ test('price and task feeds forward only relevant fields', async (t) => {
     { id: 'a1', text: 'Test', date: '2026-12-20', priority: 1 }
   ]);
 });
+test('QR invitations require pairing, are single use and expire with issuer access', async () => {
+  assert.equal((await api('invite', 'POST')).status, 401);
+  const owner = (await api('pair', 'POST', { code: desk.issue() })).data.token;
+  assert.equal((await api('invite', 'POST', {}, owner, 'https://foreign.invalid')).status, 403);
+  const invitation = (await api('invite', 'POST', {}, owner)).data;
+  assert.match(invitation.image, /^data:image\/gif;base64,/);
+  assert.match(invitation.code, /^\d{8}$/);
+  assert.equal(invitation.ttl, 600);
+  assert.equal((await api('invite', 'GET', {}, owner)).data.serial, invitation.serial);
+  assert.equal((await api('pair', 'POST', { code: invitation.code })).status, 200);
+  assert.equal((await api('pair', 'POST', { code: invitation.code })).status, 401);
+  assert.equal((await api('invite', 'GET', {}, owner)).data.serial, null);
+  const next = (await api('invite', 'POST', {}, owner)).data;
+  await api('unpair', 'POST', {}, owner);
+  assert.equal((await api('pair', 'POST', { code: next.code })).status, 401);
+  const expiring = desk.issue();
+  const pathToInvite = path.join(dir, 'invite.json');
+  const stored = JSON.parse(fs.readFileSync(pathToInvite));
+  fs.writeFileSync(pathToInvite, JSON.stringify({ ...stored, expires: Date.now() - 1 }));
+  assert.equal((await api('pair', 'POST', { code: expiring })).status, 401);
+  const limited = desk.issue();
+  for (let n = 0; n < 5; n++) await api('pair', 'POST', { code: '00000000' });
+  assert.equal((await api('pair', 'POST', { code: limited })).status, 401);
+});
+
+test('Google Calendar stays private and disconnecting drops cached results', async (t) => {
+  assert.equal(desk.valid({ ...board, pages: [['calendar', 'gcal'], [], []] }), true);
+  const owner = (await api('pair', 'POST', { code: desk.issue() })).data.token;
+  assert.equal((await api('gcal')).status, 401);
+  assert.deepEqual((await api('gcal', 'GET', {}, owner)).data, { setup: true });
+  const config = path.join(dir, 'gcal.json');
+  const url = 'https://calendar.google.com/calendar/ical/demo%40example.org/private-test/basic.ics';
+  fs.writeFileSync(config, JSON.stringify({ url }));
+  const timestamp = new Date(Date.now() + 3600000).toISOString().replace(/[-:]/g, '').slice(0, 15);
+  const fetch = t.mock.method(global, 'fetch', async (address, options) => {
+    assert.equal(address, url);
+    assert.equal(options.redirect, 'error');
+    return new Response(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:demo',
+      'DTSTART:' + timestamp + 'Z','SUMMARY:Meeting','DESCRIPTION:Not shared','LOCATION:Private',
+      'END:VEVENT','END:VCALENDAR'].join('\r\n'));
+  });
+  const feed = await api('gcal', 'GET', {}, owner);
+  assert.equal(feed.status, 200);
+  assert.equal(feed.data.rows[0].title, 'Meeting');
+  assert.deepEqual(Object.keys(feed.data.rows[0]).sort(), ['allDay', 'end', 'start', 'title']);
+  assert.doesNotMatch(JSON.stringify(feed.data), /private|Not shared|example.org/i);
+  await api('gcal', 'GET', {}, owner);
+  assert.equal(fetch.mock.callCount(), 1);
+  fs.unlinkSync(config);
+  assert.deepEqual((await api('gcal', 'GET', {}, owner)).data, { setup: true });
+});

@@ -8,9 +8,10 @@ Ekran görüntülerindeki haberler, hava ve vakit değerleri örnektir. [Açık 
 
 ## Hızlı başlangıç
 
-Node.js 18 veya üzeri gerekir. Desteklenen bir LTS sürümünü tercih edin. Proje dizininde aşağıdaki komutu çalıştırıp tarayıcıda [yerel panoyu](http://127.0.0.1:8787/) açın. Ek npm paketi gerekmez.
+Node.js 18.19 veya üzeri ve npm gerekir. Desteklenen bir LTS sürümünü tercih edin. Proje dizininde aşağıdaki komutu çalıştırıp tarayıcıda [yerel panoyu](http://127.0.0.1:8787/) açın. İlk kurulumda ve bağımlılıklar değiştiğinde kilit dosyasındaki paketleri kurun.
 
 ```sh
+npm ci --omit=dev --ignore-scripts
 SMARTDESK_HOST=127.0.0.1 node server.cjs
 ```
 
@@ -22,6 +23,7 @@ Projeyi `~/smartdesk` konumuna yerleştirin. Sunucu varsayılan olarak yalnızca
 
 ```sh
 cd ~/smartdesk
+npm ci --omit=dev --ignore-scripts
 mkdir -p ~/.config/systemd/user .smartdesk
 chmod 700 .smartdesk
 read -r -p 'Yerel IPv4 adresi (isteğe bağlı) ' yerel_ip
@@ -42,6 +44,12 @@ Servis Node.js için `/usr/bin/node` yolunu kullanır. Farklı bir kurulumda ser
 
 Aynı adreste kayıtlı önceki pano ilk açılışta üç sayfaya dağıtılır. Eski tarayıcı kaydı korunur. Başka adreste veya başka bir tarayıcıda saklanan kayıtlara otomatik erişilemez.
 
+### Dil / Language
+
+**Panoyu düzenle → Dil → English** ile İngilizceye geçin. **Edit dashboard → Language → Türkçe** ile Türkçeye dönün. Tercih her tarayıcı için ayrıdır. Dil değiştiğinde sayfa yenilenir. Kişisel kayıtlar ve dış kaynakların içeriği çevrilmez. Saat dilimi Türkiye saati olarak kalır.
+
+To use SmartDesk in English, open **Panoyu düzenle → Dil → English**. The language setting is local to this browser. Use **Add widget → Google Calendar** for a read-only agenda and **Synced → Add device via QR code** to pair a second device.
+
 ### Bekleme İstasyonu
 
 **Panoyu düzenle → Bekleme İstasyonu** seçeneği siyah zemin üzerinde saati ve tek bir kartı yan yana açar. Dar telefonlarda dikey kullanım için saat üstte, kart altta yer alır. Saate dokunarak analog ve dijital arasında geçiş yapın. Saat, panodaki Türkiye saati düzeltmesini kullanır.
@@ -52,11 +60,13 @@ Sağdaki kartı yukarı veya aşağı kaydırın. Sağ kenardaki oklar, fare tek
 
 ### Cihaz bağlama ve yedekleme
 
-1. Ubuntu terminalinde veya SSH oturumunda `cd ~/smartdesk && ./bagla` çalıştırın.
+1. Ubuntu terminalinde veya SSH oturumunda `cd ~/smartdesk && ./bagla` çalıştırın. Yerel ağ adresi tanımlıysa terminaldeki QR kodunu yeni cihazın kamerasıyla tarayıp açılan sayfada **Cihazı bağla** düğmesine dokunun. QR okunmuyorsa aşağıdaki elle giriş yöntemini kullanın.
 2. Önce mevcut notlarınızın bulunduğu cihazda **Cihazı bağla** simgesine dokunup sekiz haneli kodu girin. Kod tek kullanımlıktır. On dakika veya beş hatalı deneme sonunda geçersiz olur. HTTP iletişimi şifrelenmez. Kodu ve site verilerini koruyun.
 3. **Eşitlendi** yazısını bekleyin. Her ek cihaz için yeni kod üretin. İlk bağlantıda iki farklı pano varsa kullanmak istediğiniz sürümü seçin. Mevcut sunucu kayıtlarını indirmek için **Sunucudaki panoyu al** düğmesine basın. Farklı sürümler otomatik birleştirilmez. Sunucudan alınan kopya eskisinin üzerine yazılmadan önce yerel pano tarayıcıda `smartdesk.before-sync` anahtarına kaydedilir.
-4. Eşlenen cihazlar tek bir ortak pano üzerinde okuma ve yazma yetkisine sahiptir. Notlar, görevler, takvim, elle girilen ölçümler, sayaçlar, namaz konumu ve düzen paylaşılır. Hava durumu, RSS adresi, haber başlıkları, cihaz saati düzeltmesi ve oturum anahtarı paylaşılmaz. Değişiklikler kaydedilince sunucuya gönderilir. Diğer cihazlar açıkken yaklaşık 15 saniyede bir kontrol eder. Çevrimdışı değişiklikler tekrar bağlanınca gönderilir.
+4. Eşlenen cihazlar tek bir ortak pano üzerinde okuma ve yazma yetkisine sahiptir. Notlar, görevler, takvim, elle girilen ölçümler, sayaçlar, namaz konumu ve düzen paylaşılır. Tarayıcı dili, hava durumu, RSS adresi, haber başlıkları, cihaz saati düzeltmesi ve oturum anahtarı paylaşılmaz. Değişiklikler kaydedilince sunucuya gönderilir. Diğer cihazlar açıkken yaklaşık 15 saniyede bir kontrol eder. Çevrimdışı değişiklikler tekrar bağlanınca gönderilir.
 5. **Bağlantıyı kes** cihazdaki yerel kopyayı korur. Kayıp cihazlar için Ubuntu’da `cd ~/smartdesk && ./bagla revoke` tüm cihaz anahtarlarını geçersiz kılar. İptal, başka bir cihazda önceden kaydedilmiş yerel veriyi silmez.
+
+**Başka bir cihaz eklemek için** eşleştirilmiş panoda **Eşitlendi → QR koduyla cihaz ekle** seçeneğini kullanın. Aynı ağdaki yeni cihazla kodu tarayıp bağlantıyı onaylayın. Kod yerel sunucuda üretilir. Kod 10 dakika içinde bir kez kullanılabilir. Yeni kod üretmek önceki kodu geçersiz kılar. Ekran görüntüsünü paylaşmayın. QR kodunu gören biri panoya ve bağlı hizmetlerin verilerine erişebilir. İlk bağlantıda tarayıcıyı seçerken Safari ve ana ekran uygulamasının farklı depolama alanları kullanabileceğini unutmayın. QR bir tarayıcı açıyorsa ve kurulu uygulamayı eşleştirmek istiyorsanız sayısal kodu uygulamaya girin.
 
 Ubuntu'daki `~/smartdesk/.smartdesk/desk/` dizinini paylaşmayın. `board.json` güncel panodur. `backups/` içinde son 20 kayıt ile değişiklik olan son 30 günün son sürümleri korunur. Yeni kayıt yoksa aynı veri tekrar kopyalanmaz. Bunlar aynı disktedir. Disk arızasına karşı başka bir ortama ayrıca şifreli yedek alın. Önceki bir kaydı geri almak için aşağıdaki komutları Ubuntu’da çalıştırın. Geri yükleme yeni bir sürüm oluşturur.
 
@@ -69,6 +79,17 @@ systemctl --user stop smartdesk
 node desk.cjs restore "$surum"
 systemctl --user start smartdesk
 ```
+
+### Google Takvim
+
+**Widget ekle → Google Takvim** ile salt okunur ajandayı istediğiniz panoya ekleyin. Klasik **Takvim** kartındaki kişisel etkinlikleriniz ayrı kalır. SmartDesk Google hesabınızda etkinlik oluşturmaz veya düzenlemez.
+
+1. Bilgisayarda Google Takvim’i açın. **Ayarlar → Takvimlerimin ayarları → Takvim adı → Takvimi entegre et** bölümünden **iCal biçimindeki gizli adres** bağlantısını kopyalayın. [Google’ın yardım sayfası](https://support.google.com/calendar/answer/37648?hl=tr) bağlantının nerede olduğunu açıklar. İş veya okul hesaplarında yönetici bu seçeneği kapatabilir. Takviminizi herkese açmanız gerekmez.
+2. Sunucudaki proje dizininde `./bagla calendar` çalıştırın. Adresi yalnızca gizli giriş alanına yapıştırıp Enter’a basın. Adresi komut satırı argümanına, tarayıcıya, sohbete veya Git’e yazmayın. Bağlantı doğrulandıktan sonra adres sunucuda `.smartdesk/desk/gcal.json` dosyasında saklanır.
+3. Cihazı eşleştirin. Kartın yenile simgesine dokunun. Bugün dahil yedi takvim günündeki devam eden ve yaklaşan ilk 100 etkinlik Türkiye saatiyle gösterilir. Tüm gün etkinlikleri ve tekrarlar desteklenir. Sunucu, kart açıkken takvimi yaklaşık beş dakikada bir günceller. Akış boyutu en fazla 8 MB olabilir.
+4. Bağlantıyı kaldırmak için `./bagla calendar off` çalıştırın. Açık panoları yenileyin. Adres başkasının eline geçtiyse Google Takvim’de gizli adresi sıfırlayın.
+
+**Gizlilik** — Tüm eşleştirilmiş cihazlar etkinlik başlıklarına ve saatlerine erişebilir. SmartDesk açıklamaları, konumları, katılımcıları veya gizli adresi tarayıcıya göndermez. Etkinlikler ortak pano dosyasına ve yedeklerine eklenmez. Yerel ağdaki HTTP trafiği şifreli olmadığından yalnızca güvendiğiniz ağ ve cihazları kullanın.
 
 ### Todoist ve fiyatlar
 
@@ -105,7 +126,7 @@ Sunucunun yerel IP adresi değişirse `.smartdesk/server.env` içindeki `SMARTDE
 ## Mac üzerinden iPad’de açma
 
 1. Mac ile iPad’i aynı Wi-Fi ağına bağlayın.
-2. Sunucu çalışmıyorsa Mac’te `SmartDesk.command` dosyasını çift tıklayın. Terminal’den başlatmak için proje klasöründe `node server.cjs` çalıştırabilirsiniz. Node.js 18 veya üzeri dışında paket gerekmez.
+2. Sunucu çalışmıyorsa Mac’te `SmartDesk.command` dosyasını çift tıklayın. Terminal’den başlatmak için proje klasöründe `node server.cjs` çalıştırabilirsiniz. İlk kullanımdan önce proje klasöründe `npm ci --omit=dev --ignore-scripts` çalıştırın.
 3. Terminal’de görünen adresi iPad Safari’de açın. Sunucuyu durdurmak için Terminal’de Control + C tuşlarına basın.
 4. Safari’nin araç çubuğunda **Paylaş → Ana Ekrana Ekle → Ekle** yolunu izleyin. SmartDesk’in içindeki paylaş simgesi kurulum rehberini gösterir.
 5. Mac açıkken iPad’in ana ekranındaki SmartDesk simgesine dokunun. Sağ üstteki bulut düğmesi bu pencerenin çevrimdışı durumunu gösterir. **Çevrimdışı kullanıma hazır** yazısını bekleyin. Yeni sürüm hazırsa **Panoyu yenile** düğmesine dokunun.

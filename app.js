@@ -1,25 +1,28 @@
 /* Keep the browser code ES5-compatible for older iPads. */
 (function () {
   'use strict';
-  var months = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ');
-  var days = 'Pazar Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi'.split(' ');
+  var T = window.SmartLang.text, english = window.SmartLang.code === 'en';
+  var months = T('Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık').split(' ');
+  var days = T('Pazar Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi').split(' ');
   var colors = ['#ffc27b', '#bba7ff', '#7fe0cd', '#ff90ab', '#85c2ff'];
-  var colorNames = ['Turuncu', 'Mor', 'Yeşil', 'Pembe', 'Mavi'];
+  var colorNames = [T('Turuncu'), T('Mor'), T('Yeşil'), T('Pembe'), T('Mavi')];
   var names = {
-    clock: 'Saat',
-    calendar: 'Takvim',
-    tasks: 'Yapılacaklar',
-    notes: 'Notlarım',
-    prayer: 'Namaz vakitleri',
-    weather: 'Hava durumu',
-    humidity: 'Oda iklimi',
-    markets: 'Döviz ve altın',
+    clock: T('Saat'),
+    calendar: T('Takvim'),
+    gcal: T('Google Takvim'),
+    tasks: T('Yapılacaklar'),
+    notes: T('Notlarım'),
+    prayer: T('Namaz vakitleri'),
+    weather: T('Hava durumu'),
+    humidity: T('Oda iklimi'),
+    markets: T('Döviz ve altın'),
     todoist: 'Todoist',
-    news: 'Haberler',
-    focus: 'Odak sayacı',
-    watch: 'Kronometre'
+    news: T('Haberler'),
+    focus: T('Odak sayacı'),
+    watch: T('Kronometre')
   };
   var icons = {
+    gcal: 'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 15l3 3 5-5',
     markets: 'M3 3v18h18M6 15l5-6 4 3 6-8m-6 0h6v6',
     todoist: 'M3 5l4 2 9-5M3 11l4 2 13-7M3 17l4 2 13-7',
     alert: 'M12 3L1 21h22zM12 9v5m0 3v.2',
@@ -159,6 +162,7 @@
     return months[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
   }
   function formatted(d) {
+    if (english) return days[d.getUTCDay()] + ', ' + months[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear();
     return d.getUTCDate() + ' ' + monthName(d) + ', ' + days[d.getUTCDay()];
   }
   function monthStart(d, offset) {
@@ -223,7 +227,7 @@
     cities: { 539: 'İstanbul' },
     istanbul: { 9545: 'Pendik' }
   };
-  var prayerLabels = ['İmsak', 'Güneş', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'];
+  var prayerLabels = [T('İmsak'), T('Güneş'), T('Öğle'), T('İkindi'), T('Akşam'), T('Yatsı')];
   var prayerMinute,
     retryAt = 0,
     updating = false;
@@ -393,20 +397,20 @@
   }
   function calendar() {
     var bedside = inStation();
-    var title = bedside ? months[viewed.getUTCMonth()].replace(/i/g,'İ').toUpperCase() : monthName(viewed);
+    var title = bedside ? months[viewed.getUTCMonth()].replace(/i/g, english ? 'I' : 'İ').toUpperCase() : monthName(viewed);
     var out = heading(
       'calendar',
-      '<button data-act="today" title="Bugüne dön" aria-label="' + monthName(viewed) + ', bugüne dön">' + title + '</button>',
+      '<button data-act="today" title="' + T('Bugüne dön') + '" aria-label="' + monthName(viewed) + T(', bugüne dön') + '">' + title + '</button>',
       '<div class="row-buttons">' +
-        button('month', 'left', 'Önceki ay', -1) +
-        button('month', 'right', 'Sonraki ay', 1) +
+        button('month', 'left', T('Önceki ay'), -1) +
+        button('month', 'right', T('Sonraki ay'), 1) +
         '</div>'
     );
     var offset = (viewed.getUTCDay() + 6) % 7;
     var monthDays = (monthStart(viewed, 1) - viewed) / 86400000;
     var count = Math.ceil((offset + monthDays) / 7) * 7;
     out += '<div class="month" id="month"><div class="week days">';
-    ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].forEach(function (day) {
+    [T('Pzt'),T('Sal'),T('Çar'),T('Per'),T('Cum'),T('Cmt'),T('Paz')].forEach(function (day) {
       out += '<span>' + (bedside ? day.charAt(0) : day) + '</span>';
     });
     out += '</div>';
@@ -427,7 +431,7 @@
         d.getTime() +
         '" aria-label="' +
         formatted(d) +
-        (event ? ', etkinlik var' : '') +
+        (event ? T(', etkinlik var') : '') +
         '"' +
         (today ? ' aria-current="date"' : '') +
         '><span>' +
@@ -454,7 +458,7 @@
         '"><button class="icon" role="checkbox" aria-checked="' +
         t.done +
         '" aria-label="' +
-        escapeText(t.text) +
+        escapeText(t.sample ? T(t.text) : t.text) +
         '" data-act="toggle" data-val="' +
         i +
         '"><span class="circle">' +
@@ -462,19 +466,19 @@
         '</span></button><button class="task-text" data-act="task" data-val="' +
         i +
         '">' +
-        escapeText(t.text) +
+        escapeText(t.sample ? T(t.text) : t.text) +
         '</button></div>';
     });
-    if (!state.tasks.length) out += '<div class="empty">Henüz görev yok.</div>';
+    if (!state.tasks.length) out += '<div class="empty">' + T('Henüz görev yok.') + '</div>';
     return (
       out +
       '</div><button class="new-task" data-act="task" data-val="-1">' +
       svg('plus', 21) +
-      'Görev ekle</button>'
+      T('Görev ekle') + '</button>'
     );
   }
   function notes() {
-    var out = heading('notes', names.notes, button('note', 'plus', 'Not ekle', -1));
+    var out = heading('notes', names.notes, button('note', 'plus', T('Not ekle'), -1));
     out += '<div class="list notes-list" id="notes-list">';
     state.notes.forEach(function (note, i) {
       out +=
@@ -483,14 +487,14 @@
         '"><span class="note-row"><span class="bar" style="background:' +
         colors[note.color] +
         '"></span><span class="note-text"><strong>' +
-        escapeText(note.title || note.body.split('\n')[0]) +
+        escapeText(note.sample ? T(note.title) : note.title || note.body.split('\n')[0]) +
         '</strong><small>' +
-        escapeText(note.title ? note.body : note.body.split('\n').slice(1).join(' ')) +
+        escapeText(note.sample ? T(note.body) : note.title ? note.body : note.body.split('\n').slice(1).join(' ')) +
         '</small></span></span></button>';
     });
     if (!state.notes.length)
       out +=
-        '<button class="empty" style="width:100%" data-act="note" data-val="-1">İlk notunu ekle</button>';
+        '<button class="empty" style="width:100%" data-act="note" data-val="-1">' + T('İlk notunu ekle') + '</button>';
     return out + '</div>';
   }
   // Try the server first for legacy Safari, then the public feed directly.
@@ -570,18 +574,18 @@
       svg('prayer', 23) +
       names.prayer +
       '</h2>' +
-      '<button data-act="location" class="place" title="Konumu değiştir">' +
+      '<button data-act="location" class="place" title="' + T('Konumu değiştir') + '">' +
       svg('pin', 15) +
       escapeText(label) +
       '</button></div>';
     var dates = scheduleFor(p.district),
       times = dates[key(now)],
       next = -1;
-    if (!times && updating) return out + '<div class="empty" role="status">Vakitler alınıyor…</div>';
+    if (!times && updating) return out + '<div class="empty" role="status">' + T('Vakitler alınıyor…') + '</div>';
     if (!times)
       return (
         out +
-        '<div class="empty"><p class="hint">Bugünün vakitleri alınamadı.</p><button class="primary" data-act="location">Vakitleri güncelle</button></div>'
+        '<div class="empty"><p class="hint">' + T('Bugünün vakitleri alınamadı.') + '</p><button class="primary" data-act="location">' + T('Vakitleri güncelle') + '</button></div>'
       );
     var time = clockTime(now);
     out += '<div class="prayer-grid">';
@@ -606,29 +610,29 @@
         (Number(target[next].slice(0, 2)) - Number(time.slice(0, 2))) * 60 +
         Number(target[next].slice(3)) -
         Number(time.slice(3));
-      var text = ['İmsaka', 'Güneşin doğuşuna', 'Öğleye', 'İkindiye', 'Akşama', 'Yatsıya'][next];
-      if (tomorrow) text = 'Yarınki imsaka';
+      var text = [T('İmsaka'), T('Güneşin doğuşuna'), T('Öğleye'), T('İkindiye'), T('Akşama'), T('Yatsıya')][next];
+      if (tomorrow) text = T('Yarınki imsaka');
       out +=
         '<span>' +
         text +
         '</span><strong>' +
-        (minutes >= 60 ? Math.floor(minutes / 60) + ' sa ' : '') +
+        (minutes >= 60 ? Math.floor(minutes / 60) + ' ' + T('sa') + ' ' : '') +
         (minutes % 60) +
-        ' dk</strong>';
-    } else out += '<button data-act="location">Yarını güncelle</button>';
+        ' ' + T('dk') + '</strong>';
+    } else out += '<button data-act="location">' + T('Yarını güncelle') + '</button>';
     return out + '</div>';
   }
   function prayerSettings() {
     var last = Object.keys(scheduleFor(state.prayer.district)).sort().pop();
     show(
       'location',
-      'Namaz vakitleri',
-      '<label class="hint" for="province">İl</label><select id="province" class="field"></select>' +
-        '<label class="hint" for="district">İlçe</label><select id="district" class="field"></select>' +
-        '<p class="hint">Türkiye saati · Diyanet verileri, EzanVakti üzerinden.' +
-        (last ? ' Mevcut konum için son kayıt ' + last.split('-').reverse().join('.') + '.' : '') +
+      T('Namaz vakitleri'),
+      '<label class="hint" for="province">' + T('İl') + '</label><select id="province" class="field"></select>' +
+        '<label class="hint" for="district">' + T('İlçe') + '</label><select id="district" class="field"></select>' +
+        '<p class="hint">' + T('Türkiye saati · Diyanet verileri, EzanVakti üzerinden.') +
+        (last ? ' ' + T('Mevcut konum için son kayıt') + ' ' + last.split('-').reverse().join('.') + '.' : '') +
         '</p>' +
-        '<div id="place-status" role="status"></div><div class="actions"><button id="apply" data-act="apply-location" class="primary">Kaydet</button></div>'
+        '<div id="place-status" role="status"></div><div class="actions"><button id="apply" data-act="apply-location" class="primary">' + T('Kaydet') + '</button></div>'
     );
     fillOptions(el('province'), seed.cities, state.prayer.city);
     loadDistricts();
@@ -644,13 +648,13 @@
       city = el('province').value;
     select.disabled = el('apply').disabled = true;
     select.options.length = 0;
-    el('place-status').textContent = 'İlçeler yükleniyor…';
+    el('place-status').textContent = T('İlçeler yükleniyor…');
     function finish(options) {
       if (select !== el('district') || city !== el('province').value) return;
       fillOptions(select, options, state.prayer.district);
       select.disabled = el('apply').disabled = !select.options.length;
       el('place-status').textContent = select.disabled
-        ? 'İlçeler alınamadı. Bağlantını kontrol et.'
+        ? T('İlçeler alınamadı. Bağlantını kontrol et.')
         : '';
     }
     if (city === '539') return finish(seed.istanbul);
@@ -676,7 +680,7 @@
       if (select !== el('district')) return;
       if (!dates) {
         select.disabled = el('province').disabled = el('apply').disabled = false;
-        el('place-status').textContent = 'Vakitler alınamadı. Önceki konum korundu. Tekrar dene.';
+        el('place-status').textContent = T('Vakitler alınamadı. Önceki konum korundu. Tekrar dene.');
         return;
       }
       state.prayer = { city: city, district: id, name: name, days: dates };
@@ -688,21 +692,21 @@
     var dates = scheduleFor(id);
     if (dates[trDate()] && dates[trDate(10)]) return install(dates);
     select.disabled = el('province').disabled = el('apply').disabled = true;
-    el('place-status').textContent = 'Vakitler alınıyor…';
+    el('place-status').textContent = T('Vakitler alınıyor…');
     fetchTimes(id, install);
   }
   function weatherDescription(code) {
-    if (code === 0) return 'Açık';
-    if (code === 1) return 'Az bulutlu';
-    if (code === 2) return 'Parçalı bulutlu';
-    if (code === 3) return 'Kapalı';
-    if (code === 45 || code === 48) return 'Sisli';
-    if (code >= 51 && code <= 57) return 'Çisenti';
-    if (code >= 61 && code <= 67) return 'Yağmurlu';
-    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'Kar yağışlı';
-    if (code >= 80 && code <= 82) return 'Sağanak';
-    if (code >= 95) return 'Gök gürültülü';
-    return 'Hava durumu';
+    if (code === 0) return T('Açık');
+    if (code === 1) return T('Az bulutlu');
+    if (code === 2) return T('Parçalı bulutlu');
+    if (code === 3) return T('Kapalı');
+    if (code === 45 || code === 48) return T('Sisli');
+    if (code >= 51 && code <= 57) return T('Çisenti');
+    if (code >= 61 && code <= 67) return T('Yağmurlu');
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return T('Kar yağışlı');
+    if (code >= 80 && code <= 82) return T('Sağanak');
+    if (code >= 95) return T('Gök gürültülü');
+    return T('Hava durumu');
   }
   function dynamicSky() {
     return state.dynamicSky !== false;
@@ -779,13 +783,13 @@
     return (trDate() === date ? '' : date.split('-').reverse().join('.') + ' ') + clockTime(d);
   }
   function weatherCard() {
-    var controls = button('weather-refresh', 'reset', 'Hava durumunu yenile', 0, weatherBusy),
+    var controls = button('weather-refresh', 'reset', T('Hava durumunu yenile'), 0, weatherBusy),
       w = state.weather;
     if (!w)
       return (
         heading('weather', 'Pendik', controls) +
         '<div class="empty">' +
-        (weatherFailed ? 'Hava durumu alınamadı.' : 'Hava durumu alınıyor…') +
+        (weatherFailed ? T('Hava durumu alınamadı.') : T('Hava durumu alınıyor…')) +
         '</div>'
       );
     var sky = window.SmartSky;
@@ -797,17 +801,17 @@
       Math.round(w.temperature_2m) +
       '°</strong><div>' +
       weatherDescription(w.weather_code) +
-      '<small>Hissedilen ' +
+      '<small>' + T('Hissedilen') + ' ' +
       Math.round(w.apparent_temperature) +
       '°</small></div></div>' +
-      '<div class="weather-metrics"><span>Dış nem <b>%' +
-      w.relative_humidity_2m +
-      '</b></span><span>Rüzgâr <b>' +
+      '<div class="weather-metrics"><span>' + T('Dış nem') + ' <b>' +
+      (english ? w.relative_humidity_2m + '%' : '%' + w.relative_humidity_2m) +
+      '</b></span><span>' + T('Rüzgâr') + ' <b>' +
       Math.round(w.wind_speed_10m) +
-      ' km/sa</b></span></div>' +
+      ' ' + T('km/sa') + '</b></span></div>' +
       '<div class="source"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · ' +
       '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · ' +
-      (weatherBusy ? 'Yenileniyor…' : (weatherFailed ? 'Son kayıt ' : '') + measureTime(w.time * 1000)) +
+      (weatherBusy ? T('Yenileniyor…') : (weatherFailed ? T('Son kayıt') + ' ' : '') + measureTime(w.time * 1000)) +
       '</div></div>'
     );
   }
@@ -815,17 +819,17 @@
     show(
       'room',
       names.humidity,
-      '<form><p class="hint">En son ölçüm gösterilir. Xiaomi sensörü bağlıysa yeni okumalar otomatik gelir.</p>' +
-        '<label for="room-temp">Sıcaklık (°C, isteğe bağlı)</label><input id="room-temp" class="field" inputmode="decimal" maxlength="6" placeholder="Örn. 22,5" value="' +
+      '<form><p class="hint">' + T('En son ölçüm gösterilir. Xiaomi sensörü bağlıysa yeni okumalar otomatik gelir.') + '</p>' +
+        '<label for="room-temp">' + T('Sıcaklık (°C, isteğe bağlı)') + '</label><input id="room-temp" class="field" inputmode="decimal" maxlength="6" placeholder="' + T('Örn. 22,5') + '" value="' +
         (state.room && state.room.temperature != null ? state.room.temperature : '') + '">' +
-        '<label for="room-value">Bağıl nem (%)</label><input id="room-value" class="field" inputmode="decimal" required maxlength="5" placeholder="0 – 100" value="' +
+        '<label for="room-value">' + T('Bağıl nem (%)') + '</label><input id="room-value" class="field" inputmode="decimal" required maxlength="5" placeholder="0 – 100" value="' +
         (state.room ? state.room.value : '') +
         '">' +
         '<div id="room-error" role="alert"></div><div class="actions">' +
         (state.room
-          ? '<button type="button" class="danger" data-act="room-clear">Ölçümü sil</button>'
+          ? '<button type="button" class="danger" data-act="room-clear">' + T('Ölçümü sil') + '</button>'
           : '') +
-        '<button class="primary" type="submit">Kaydet</button></div></form>',
+        '<button class="primary" type="submit">' + T('Kaydet') + '</button></div></form>',
       'room-value'
     );
   }
@@ -835,7 +839,7 @@
   function counter(id) {
     var timer = state[id],
       running = timer.start;
-    var settings = id === 'focus' ? button('minutes', 'sliders', 'Odak süresi', 0) : '';
+    var settings = id === 'focus' ? button('minutes', 'sliders', T('Odak süresi'), 0) : '';
     return (
       heading(id, names[id], settings) +
       '<div class="counter" id="' +
@@ -844,9 +848,9 @@
       id +
       '">' +
       svg(running ? 'pause' : 'play', 17) +
-      (running ? 'Duraklat' : timer.elapsed ? 'Sürdür' : 'Başlat') +
+      (running ? T('Duraklat') : timer.elapsed ? T('Sürdür') : T('Başlat')) +
       '</button>' +
-      button('reset', 'reset', 'Sıfırla', id) +
+      button('reset', 'reset', T('Sıfırla'), id) +
       '</div>'
     );
   }
@@ -862,14 +866,14 @@
       refresh(id);
       return;
     }
-    var value = timer.finished ? 'Bitti!' : pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
+    var value = timer.finished ? T('Bitti!') : pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
     if (display && display.textContent !== value) display.textContent = value;
   }
   function widget(id) {
     if (id === 'news') return news.card();
     if (id === 'weather') return weatherCard();
     if (id === 'humidity') return desk.room(state.room);
-    if (id === 'markets' || id === 'todoist') return desk.card(id);
+    if (id === 'markets' || id === 'todoist' || id === 'gcal') return desk.card(id);
     if (id === 'prayer') return prayerCard();
     if (id === 'calendar') return calendar();
     if (id === 'notes') return notes();
@@ -893,7 +897,7 @@
       html += '<section class="card ' + id + '" data-widget="' + id + '" id="card-' + id + '">' +
         widget(id) + '</section>';
     });
-    el('cards').innerHTML = html || '<button class="glass empty-page" data-act="library">Bu panoya widget ekle</button>';
+    el('cards').innerHTML = html || '<button class="glass empty-page" data-act="library">' + T('Bu panoya widget ekle') + '</button>';
     desk.rendered();
     sizeBoard();
     tick();
@@ -981,6 +985,7 @@
     (focusId ? el(focusId) : el('dialog')).focus();
   }
   function close() {
+    if (currentDialog === 'invite' || currentDialog === 'sync') el('content').innerHTML = '';
     el('overlay').hidden = true;
     el('board').removeAttribute('aria-hidden');
     document.body.style.overflow = '';
@@ -1011,33 +1016,37 @@
         id +
         '">' +
         rowLabel(id) +
-        (added ? '<span class="status">Eklendi</span>' : svg('plus')) +
+        (added ? '<span class="status">' + T('Eklendi') + '</span>' : svg('plus')) +
         '</span></button>';
     });
     show(
       'library',
-      'Widget ekle',
+      T('Widget ekle'),
       out +
-        '<div class="actions"><button class="primary" data-act="layout">Panoyu düzenle</button></div>'
+        '<div class="actions"><button class="primary" data-act="layout">' + T('Panoyu düzenle') + '</button></div>'
     );
   }
   function sample(t) {
     return t.sample;
   }
   function layout() {
-    var modes = { auto: 'Otomatik', light: 'Açık', dark: 'Koyu' };
+    var modes = { auto: T('Otomatik'), light: english ? 'Light' : 'Açık', dark: T('Koyu') };
     var active = inStation();
-    var out = '<div class="theme-options designs" role="group" aria-label="Ekran düzeni">' +
-      '<button data-act="design" data-val="board" aria-pressed="' + !active + '">Klasik pano</button>' +
-      '<button data-act="design" data-val="station" aria-pressed="' + active + '">Bekleme İstasyonu</button></div>';
-    if (!station) out = '<p class="hint">Bekleme ekranı yüklenemedi. <a href="/ipad">Güncel panoyu aç</a></p>';
+    var out = '<div class="theme-options designs" role="group" aria-label="' + T('Ekran düzeni') + '">' +
+      '<button data-act="design" data-val="board" aria-pressed="' + !active + '">' + T('Klasik pano') + '</button>' +
+      '<button data-act="design" data-val="station" aria-pressed="' + active + '">' + T('Bekleme İstasyonu') + '</button></div>';
+    if (!station) out = '<p class="hint">' + T('Bekleme ekranı yüklenemedi.') + ' <a href="/ipad">' + T('Güncel panoyu aç') + '</a></p>';
+    out += '<div class="language-row"><span>' + T('Dil') + '</span>' +
+      '<div class="theme-options designs" role="group" aria-label="' + T('Dil') + '">' +
+      '<button data-act="language" data-val="tr" lang="tr" aria-pressed="' + !english + '">Türkçe</button>' +
+      '<button data-act="language" data-val="en" lang="en" aria-pressed="' + english + '">English</button></div></div>';
     if (active) {
-      return show('layout','Görünüm ayarları',out +
-        '<p class="hint">Analog ve dijital arasında geçmek için saate dokun. Widget değiştirmek için sağ tarafı yukarı veya aşağı kaydır.</p>' +
-        '<p class="hint">Kartları klasik panodaki üç sayfadan seçebilirsin. Bu görünüm yalnızca bu cihazda kullanılır.</p>' +
-        '<div class="actions"><button class="primary" data-act="close">Bitti</button></div>');
+      return show('layout',T('Görünüm ayarları'),out +
+        '<p class="hint">' + T('Analog ve dijital arasında geçmek için saate dokun. Widget değiştirmek için sağ tarafı yukarı veya aşağı kaydır.') + '</p>' +
+        '<p class="hint">' + T('Kartları klasik panodaki üç sayfadan seçebilirsin. Bu görünüm yalnızca bu cihazda kullanılır.') + '</p>' +
+        '<div class="actions"><button class="primary" data-act="close">' + T('Bitti') + '</button></div>');
     }
-    out += '<div class="theme-options" role="group" aria-label="Görünüm">';
+    out += '<div class="theme-options" role="group" aria-label="' + T('Görünüm') + '">';
     Object.keys(modes).forEach(function (mode) {
       out +=
         '<button data-act="appearance" data-val="' +
@@ -1048,13 +1057,13 @@
         modes[mode] +
         '</button>';
     });
-    out += '</div><p class="hint">Kart başlığına basılı tutup sürükle veya aşağıdaki tutamaçları kullan.</p>';
+    out += '</div><p class="hint">' + T('Kart başlığına basılı tutup sürükle veya aşağıdaki tutamaçları kullan.') + '</p>';
     if (state.clock) {
       out +=
         '<div class="row">' +
-        rowLabel('clock', 'Üst bölüm') +
+        rowLabel('clock', T('Üst bölüm')) +
         '<div class="row-buttons">' +
-        button('remove', 'minus', 'Saati kaldır', 'clock') +
+        button('remove', 'minus', T('Saati kaldır'), 'clock') +
         '</div></div>';
     }
     pageCards().forEach(function (id, i) {
@@ -1062,41 +1071,41 @@
         '<div class="row layout-widget ' + id + '" data-widget="' + id + '">' +
         '<span class="drag-grip" aria-hidden="true">' + svg('grip', 19) + '</span>' +
         rowLabel(id) +
-        '<div class="width-options" role="group" aria-label="' + names[id] + ' genişliği">' +
-        '<button data-act="box" data-val="' + id + '" aria-pressed="' + !state.fullWidth[id] + '">Kutu</button>' +
-        '<button data-act="wide" data-val="' + id + '" aria-pressed="' + !!state.fullWidth[id] + '">Tam genişlik</button></div>' +
+        '<div class="width-options" role="group" aria-label="' + names[id] + ' ' + T('genişliği') + '">' +
+        '<button data-act="box" data-val="' + id + '" aria-pressed="' + !state.fullWidth[id] + '">' + T('Kutu') + '</button>' +
+        '<button data-act="wide" data-val="' + id + '" aria-pressed="' + !!state.fullWidth[id] + '">' + T('Tam genişlik') + '</button></div>' +
         '<div class="row-buttons">' +
-        button('up', 'up', names[id] + ' önceye taşı', i, i === 0) +
-        button('down', 'down', names[id] + ' sonraya taşı', i, i === pageCards().length - 1) +
-        button('remove', 'minus', names[id] + ' kaldır', id) +
+        button('up', 'up', names[id] + ' ' + T('önceye taşı'), i, i === 0) +
+        button('down', 'down', names[id] + ' ' + T('sonraya taşı'), i, i === pageCards().length - 1) +
+        button('remove', 'minus', names[id] + ' ' + T('kaldır'), id) +
         '</div></div>';
     });
     out +=
       '<label class="option"><input type="checkbox" id="dynamic-sky"' +
       (dynamicSky() ? ' checked' : '') +
-      '>Hava durumuna göre renklendir</label>';
+      '>' + T('Hava durumuna göre renklendir') + '</label>';
     if (state.clock)
       out +=
         '<label class="option"><input type="checkbox" id="seconds"' +
         (state.seconds ? ' checked' : '') +
-        '>Saniyeleri göster</label>';
+        '>' + T('Saniyeleri göster') + '</label>';
     out +=
       '<button class="new-task" data-act="library">' +
       svg('plus', 20) +
-      'Widget ekle</button><div class="actions">';
+      T('Widget ekle') + '</button><div class="actions">';
     if (state.tasks.some(sample) || state.notes.some(sample))
-      out += '<button class="danger" data-act="clear">Örnekleri temizle</button>';
+      out += '<button class="danger" data-act="clear">' + T('Örnekleri temizle') + '</button>';
     show(
       'layout',
-      'Panoyu düzenle',
-      out + '<button class="primary" data-act="close">Bitti</button></div>'
+      T('Panoyu düzenle'),
+      out + '<button class="primary" data-act="close">' + T('Bitti') + '</button></div>'
     );
   }
   function editActions() {
     return (
       '<div class="actions">' +
-      (editIndex < 0 ? '' : '<button type="button" class="danger" data-act="delete">Sil</button>') +
-      '<button class="primary" type="submit">Kaydet</button></div>'
+      (editIndex < 0 ? '' : '<button type="button" class="danger" data-act="delete">' + T('Sil') + '</button>') +
+      '<button class="primary" type="submit">' + T('Kaydet') + '</button></div>'
     );
   }
   function editor(type, index) {
@@ -1107,9 +1116,9 @@
     if (type === 'note') {
       item = state.notes[index] || { title: '', body: '', color: 0 };
       color = item.color;
-      title = index < 0 ? 'Yeni not' : 'Notu düzenle';
+      title = index < 0 ? T('Yeni not') : T('Notu düzenle');
       html +=
-        '<input class="field" id="text" aria-label="Başlık" maxlength="110" placeholder="Başlık"><textarea class="field" id="body" aria-label="Not" placeholder="Notunu yaz…" rows="6"></textarea><div class="colors">';
+        '<input class="field" id="text" aria-label="' + T('Başlık') + '" maxlength="110" placeholder="' + T('Başlık') + '"><textarea class="field" id="body" aria-label="' + T('Not') + '" placeholder="' + T('Notunu yaz…') + '" rows="6"></textarea><div class="colors">';
       colors.forEach(function (c, i) {
         html +=
           '<button type="button" class="icon" aria-label="' +
@@ -1125,13 +1134,17 @@
       html += '</div>';
     } else {
       item = state.tasks[index];
-      title = index < 0 ? 'Yeni görev' : 'Görevi düzenle';
+      title = index < 0 ? T('Yeni görev') : T('Görevi düzenle');
       html +=
-        '<input class="field" id="text" required maxlength="250" aria-label="Görev" placeholder="Ne yapmak istiyorsun?">';
+        '<input class="field" id="text" required maxlength="250" aria-label="' + T('Görev') + '" placeholder="' + T('Ne yapmak istiyorsun?') + '">';
     }
     show(type, title, html + editActions() + '</form>', 'text');
     el('text').value = type === 'note' ? item.title : item ? item.text : '';
     if (type === 'note') el('body').value = item.body;
+    if (item && item.sample) {
+      el('text').value = T(el('text').value);
+      if (type === 'note') el('body').value = T(item.body);
+    }
   }
   function events() {
     var out = '<div class="list">';
@@ -1142,14 +1155,14 @@
         '">' +
         escapeText(text) +
         '</button>' +
-        button('event', 'right', 'Etkinliği düzenle', i) +
+        button('event', 'right', T('Etkinliği düzenle'), i) +
         '</div>';
     });
-    if (!state.events[key(selected)]) out += '<p class="hint">Bu gün için etkinlik yok.</p>';
+    if (!state.events[key(selected)]) out += '<p class="hint">' + T('Bu gün için etkinlik yok.') + '</p>';
     out +=
       '</div><div class="actions"><button class="primary" data-act="event" data-val="-1">' +
       svg('plus', 18) +
-      'Etkinlik ekle</button></div>';
+      T('Etkinlik ekle') + '</button></div>';
     show('events', formatted(selected), out);
   }
   function eventEditor(index) {
@@ -1157,7 +1170,7 @@
     show(
       'event',
       formatted(selected),
-      '<form><input class="field" id="text" aria-label="Etkinlik" placeholder="Etkinlik yaz…" maxlength="250" required>' +
+      '<form><input class="field" id="text" aria-label="' + T('Etkinlik') + '" placeholder="' + T('Etkinlik yaz…') + '" maxlength="250" required>' +
         editActions() +
         '</form>',
       'text'
@@ -1231,24 +1244,24 @@
     var html;
     if (location.protocol !== 'http:') {
       html =
-        '<p class="hint">Müzik kontrolü için panoyu Mac’te SmartDesk.command dosyasının gösterdiği yerel ağ adresinden aç.</p>';
+        '<p class="hint">' + T('Müzik kontrolü için panoyu Mac’te SmartDesk.command dosyasının gösterdiği yerel ağ adresinden aç.') + '</p>';
     } else if (!mediaToken) {
       html =
-        '<form><p class="hint">Mac’te SmartDesk klasöründen <b>Muzik.command</b> dosyasını aç. Terminal’de görünen 6 haneli kodu gir.</p>' +
-        '<input class="field" id="pair-code" aria-label="Eşleştirme kodu" type="tel" required pattern="[0-9]{6}" autocomplete="off" maxlength="6" placeholder="Eşleştirme kodu">' +
-        '<div class="actions"><button class="primary" type="submit">Mac ile eşleştir</button></div></form>';
+        '<form><p class="hint">' + T('Mac’te SmartDesk klasöründen') + ' <b>Muzik.command</b> ' + T('dosyasını aç. Terminal’de görünen 6 haneli kodu gir.') + '</p>' +
+        '<input class="field" id="pair-code" aria-label="' + T('Eşleştirme kodu') + '" type="tel" required pattern="[0-9]{6}" autocomplete="off" maxlength="6" placeholder="' + T('Eşleştirme kodu') + '">' +
+        '<div class="actions"><button class="primary" type="submit">' + T('Mac ile eşleştir') + '</button></div></form>';
     } else {
       html =
-        '<p class="hint">Mac’te müziği başlat. Buradaki tuşlar Mac’in medya tuşlarını dinleyen oynatıcıyı kontrol eder.</p>' +
+        '<p class="hint">' + T('Mac’te müziği başlat. Buradaki tuşlar Mac’in medya tuşlarını dinleyen oynatıcıyı kontrol eder.') + '</p>' +
         '<div class="player">' +
-        button('media', 'previous', 'Önceki parça', 'previous') +
-        button('media', 'transport', 'Oynat veya duraklat', 'toggle') +
-        button('media', 'next', 'Sonraki parça', 'next') +
+        button('media', 'previous', T('Önceki parça'), 'previous') +
+        button('media', 'transport', T('Oynat veya duraklat'), 'toggle') +
+        button('media', 'next', T('Sonraki parça'), 'next') +
         '</div>' +
-        '<button class="danger" data-act="media" data-val="unlink">Eşleştirmeyi kaldır</button>';
+        '<button class="danger" data-act="media" data-val="unlink">' + T('Eşleştirmeyi kaldır') + '</button>';
     }
-    show('music', 'Mac müzik kontrolü', html + '<p class="hint" id="music-status" role="status"></p>');
-    if (sending) el('music-status').textContent = 'Mac’e bağlanılıyor…';
+    show('music', T('Mac müzik kontrolü'), html + '<p class="hint" id="music-status" role="status"></p>');
+    if (sending) el('music-status').textContent = T('Mac’e bağlanılıyor…');
   }
   function sendMedia(action) {
     if (sending) return;
@@ -1257,36 +1270,36 @@
     function status(text) {
       if (currentDialog === 'music') el('music-status').textContent = text;
     }
-    if (pair && !/^\d{6}$/.test(message)) return status('6 haneli kodu gir.');
+    if (pair && !/^\d{6}$/.test(message)) return status(T('6 haneli kodu gir.'));
     sending = true;
-    status('Mac’e bağlanılıyor…');
+    status(T('Mac’e bağlanılıyor…'));
     var xhr = new XMLHttpRequest();
     xhr.open('POST', '/api/media', true);
     xhr.setRequestHeader('X-SmartDesk', 'media');
     xhr.timeout = 5500;
     xhr.onerror = xhr.ontimeout = function () {
       sending = false;
-      status('Mac’e ulaşılamadı. Wi-Fi bağlantısını ve SmartDesk sunucusunu kontrol et.');
+      status(T('Mac’e ulaşılamadı. Wi-Fi bağlantısını ve SmartDesk sunucusunu kontrol et.'));
     };
     xhr.onload = function () {
       sending = false;
       if (pair && xhr.status === 200 && /^[a-f0-9]{64}$/.test(xhr.responseText)) {
         rememberRemote(xhr.responseText);
         if (currentDialog === 'music') musicDialog();
-        status('Mac eşleştirildi.');
+        status(T('Mac eşleştirildi.'));
       } else if (!pair && (xhr.status === 401 || (xhr.status === 204 && action === 'unlink'))) {
         rememberRemote('');
         if (currentDialog === 'music') musicDialog();
-        status('Yeniden bağlanmak için Mac’ten yeni bir kod al.');
-      } else if (xhr.status === 204) status('Komut Mac’e gönderildi.');
+        status(T('Yeniden bağlanmak için Mac’ten yeni bir kod al.'));
+      } else if (xhr.status === 204) status(T('Komut Mac’e gönderildi.'));
       else if (xhr.status === 403)
         status(
-          'Mac’te Erişilebilirlik izni gerekiyor. SmartDesk.command ile başlattığın sunucuda tekrar dene.'
+          T('Mac’te Erişilebilirlik izni gerekiyor. SmartDesk.command ile başlattığın sunucuda tekrar dene.')
         );
-      else if (xhr.status === 410) status('Yeni kod için Mac’te Muzik.command dosyasını aç.');
-      else if (xhr.status === 401) status('Kod hatalı. Terminal’deki kodu kontrol et.');
-      else if (xhr.status === 429) status('Biraz bekleyip tekrar dene.');
-      else status('Mac komutu çalıştıramadı. SmartDesk sunucusunu kontrol et.');
+      else if (xhr.status === 410) status(T('Yeni kod için Mac’te Muzik.command dosyasını aç.'));
+      else if (xhr.status === 401) status(T('Kod hatalı. Terminal’deki kodu kontrol et.'));
+      else if (xhr.status === 429) status(T('Biraz bekleyip tekrar dene.'));
+      else status(T('Mac komutu çalıştıramadı. SmartDesk sunucusunu kontrol et.'));
     };
     xhr.send(message);
   }
@@ -1311,13 +1324,13 @@
     if (!ipad) return;
     var status = offlineState();
     var messages = {
-      ready: 'Çevrimdışı kullanıma hazır',
-      update: 'Yeni sürüm hazır. Panoyu yenile.',
-      loading: 'Pano dosyaları kontrol ediliyor…',
-      missing: 'Pano dosyaları kaydedilemedi. Sunucuya bağlıyken yeniden dene.',
-      unsupported: 'Bu tarayıcıda çevrimdışı açılış doğrulanamıyor.'
+      ready: T('Çevrimdışı kullanıma hazır'),
+      update: T('Yeni sürüm hazır. Panoyu yenile.'),
+      loading: T('Pano dosyaları kontrol ediliyor…'),
+      missing: T('Pano dosyaları kaydedilemedi. Sunucuya bağlıyken yeniden dene.'),
+      unsupported: T('Bu tarayıcıda çevrimdışı açılış doğrulanamıyor.')
     };
-    var label = homeScreen ? messages[status] : 'Ana ekrana ekle';
+    var label = homeScreen ? messages[status] : T('Ana ekrana ekle');
     var control = el('expand');
     control.title = label;
     control.setAttribute('aria-label',label);
@@ -1326,19 +1339,19 @@
   }
   function applicationHelp() {
     if (!homeScreen) {
-      show('install','SmartDesk’i iPad’e ekle',
-        '<ol class="install-steps"><li>Safari araç çubuğundaki '+svg('share',18)+' <b>Paylaş</b> düğmesine dokun.</li>'+
-        '<li><b>Ana Ekrana Ekle</b> seçeneğini seçip <b>Ekle</b> düğmesine dokun.</li>'+
-        '<li>Sunucuya bağlıyken iPad’in ana ekranındaki SmartDesk simgesini aç.</li>'+
-        '<li>Sağ üstteki bulut simgesine dokunarak çevrimdışı durumunu kontrol et.</li></ol>'+
-        '<p class="hint">Ana ekran ve Safari ayrı kayıt alanları kullanabilir. Yeni kayıtlarını ana ekrandaki uygulamada oluştur.</p>');
+      show('install',T('SmartDesk’i iPad’e ekle'),
+        '<ol class="install-steps"><li>' + T('Safari araç çubuğundaki') + ' '+svg('share',18)+' <b>' + T('Paylaş') + '</b>' + (english ? '.' : ' ' + T('düğmesine dokun.')) + '</li>'+
+        '<li><b>' + T('Ana Ekrana Ekle') + '</b> ' + T('seçeneğini seçip') + ' <b>' + T('Ekle') + '</b>' + (english ? '.' : ' ' + T('düğmesine dokun.')) + '</li>'+
+        '<li>' + T('Sunucuya bağlıyken iPad’in ana ekranındaki SmartDesk simgesini aç.') + '</li>'+
+        '<li>' + T('Sağ üstteki bulut simgesine dokunarak çevrimdışı durumunu kontrol et.') + '</li></ol>'+
+        '<p class="hint">' + T('Ana ekran ve Safari ayrı kayıt alanları kullanabilir. Yeni kayıtlarını ana ekrandaki uygulamada oluştur.') + '</p>');
       return;
     }
     show('offline','SmartDesk · iPad',
       '<p id="offline-status" role="status"></p>'+
-      '<p class="hint">Pano dosyaları kaydedilince saat, takvim, görevler, notlar, sayaçlar ve indirilmiş namaz vakitleri çevrimdışı kullanılabilir.</p>'+
-      '<p class="hint">Cihazlar arasında eşitleme için sunucuya bağlan. Güncel haberler, fiyatlar ve Todoist için sunucunun internet bağlantısı gerekir.</p>'+
-      '<div class="actions"><button class="primary" data-act="reload">Panoyu yenile</button></div>');
+      '<p class="hint">' + T('Pano dosyaları kaydedilince saat, takvim, görevler, notlar, sayaçlar ve indirilmiş namaz vakitleri çevrimdışı kullanılabilir.') + '</p>'+
+      '<p class="hint">' + T('Cihazlar arasında eşitleme için sunucuya bağlan. Güncel haberler, fiyatlar ve Todoist için sunucunun internet bağlantısı gerekir.') + '</p>'+
+      '<div class="actions"><button class="primary" data-act="reload">' + T('Panoyu yenile') + '</button></div>');
     displayOfflineState();
   }
   function setupIpad() {
@@ -1356,8 +1369,8 @@
   function fullscreenHelp() {
     show(
       'help',
-      'Tam ekran',
-      '<p class="hint">iPad’de Safari’nin Paylaş menüsünden “Ana Ekrana Ekle” seçeneğine dokun. Ardından SmartDesk’i ana ekrandaki simgesinden aç.</p><p class="hint">Panoyu kullanacağın görünümde kayıt yap. Safari ve ana ekran farklı depolama alanları kullanabilir.</p>'
+      T('Tam ekran'),
+      '<p class="hint">' + T('iPad’de Safari’nin Paylaş menüsünden “Ana Ekrana Ekle” seçeneğine dokun. Ardından SmartDesk’i ana ekrandaki simgesinden aç.') + '</p><p class="hint">' + T('Panoyu kullanacağın görünümde kayıt yap. Safari ve ana ekran farklı depolama alanları kullanabilir.') + '</p>'
     );
   }
   function fullElement() {
@@ -1375,11 +1388,11 @@
   function updateExpand() {
     if (station) {
       el('station-expand').innerHTML = svg(fullElement() ? 'shrink' : 'expand', 20);
-      el('station-expand').setAttribute('aria-label', fullElement() ? 'Tam ekrandan çık' : 'Tam ekran');
+      el('station-expand').setAttribute('aria-label', fullElement() ? T('Tam ekrandan çık') : T('Tam ekran'));
     }
     if (ipad) return;
     el('expand').innerHTML = svg(fullElement() ? 'shrink' : 'expand', 21);
-    el('expand').title = fullElement() ? 'Tam ekrandan çık' : 'Tam ekran';
+    el('expand').title = fullElement() ? T('Tam ekrandan çık') : T('Tam ekran');
     el('expand').setAttribute('aria-label', el('expand').title);
   }
   function click(action, v, b) {
@@ -1390,6 +1403,10 @@
       return desk.action(action, v);
     if (action.indexOf('news-') === 0) return news.action(action, i);
     switch (action) {
+      case 'language':
+        if (el('warning').hidden || window.confirm(T('Kaydedilemeyen değişiklikler kaybolabilir. Sayfa yenilensin mi?')))
+          window.SmartLang.change(v);
+        break;
       case 'design':
         close();
         station.enable(v === 'station');
@@ -1414,10 +1431,10 @@
         break;
       case 'reload':
         if (ipad && navigator.onLine===false && offlineState()!=='ready' && offlineState()!=='update') {
-          window.alert('Çevrimdışı kopya doğrulanamadı. Bağlantı kurulunca tekrar dene.');
+          window.alert(T('Çevrimdışı kopya doğrulanamadı. Bağlantı kurulunca tekrar dene.'));
           break;
         }
-        if (el('warning').hidden || window.confirm('Kaydedilemeyen değişiklikler kaybolabilir. Sayfa yenilensin mi?')) {
+        if (el('warning').hidden || window.confirm(T('Kaydedilemeyen değişiklikler kaybolabilir. Sayfa yenilensin mi?'))) {
           window.location.reload();
         }
         break;
@@ -1532,15 +1549,15 @@
         b.setAttribute('aria-pressed', 'true');
         break;
       case 'delete':
-        if (window.confirm('Bu kaydı silmek istiyor musun?')) commit(true);
+        if (window.confirm(T('Bu kaydı silmek istiyor musun?'))) commit(true);
         break;
       case 'minutes':
         show(
           'minutes',
-          'Odak süresi',
-          '<form><p class="hint">1 ile 99 dakika arasında bir süre seç. Kaydettiğinde sayaç sıfırlanır.</p><input class="field" type="number" min="1" max="99" required id="text" aria-label="Dakika" value="' +
+          T('Odak süresi'),
+          '<form><p class="hint">' + T('1 ile 99 dakika arasında bir süre seç. Kaydettiğinde sayaç sıfırlanır.') + '</p><input class="field" type="number" min="1" max="99" required id="text" aria-label="' + T('Dakika') + '" value="' +
             state.focus.minutes +
-            '"><div class="actions"><button class="primary">Kaydet</button></div></form>',
+            '"><div class="actions"><button class="primary">' + T('Kaydet') + '</button></div></form>',
           'text'
         );
         break;
@@ -1709,13 +1726,13 @@
       var input = el('room-value'),
         raw = input.value.trim().replace(',', '.');
       if (!/^\d{1,3}(\.\d)?$/.test(raw) || Number(raw) > 100) {
-        el('room-error').textContent = '0 ile 100 arasında bir değer gir.';
+        el('room-error').textContent = T('0 ile 100 arasında bir değer gir.');
         input.focus();
         return;
       }
       var temp = el('room-temp').value.trim().replace(',', '.');
       if (temp && (!/^-?\d{1,2}(\.\d{1,2})?$/.test(temp) || Number(temp)<-50 || Number(temp)>85)) {
-        el('room-error').textContent = 'Sıcaklık −50 ile 85 °C arasında olmalı.';
+        el('room-error').textContent = T('Sıcaklık −50 ile 85 °C arasında olmalı.');
         return;
       }
       state.room = { value: Number(raw), temperature:temp ? Number(temp) : null, time: timestamp() };

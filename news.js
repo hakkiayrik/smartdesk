@@ -1,6 +1,7 @@
 /* ES5 for older iPads. Only the feed address persists, separately from the board. */
 window.createNews = function (svg, button, escapeText, measureTime, show, close) {
   'use strict';
+  var T = window.SmartLang.text;
   var key = 'smartdesk.rss.url', url = '', source = '', items = [], index = 0;
   var paused = false, request = null, failed = false, retry = 0, advanceAt = 0, swipe = null;
   function el(id) { return document.getElementById(id); }
@@ -65,40 +66,40 @@ window.createNews = function (svg, button, escapeText, measureTime, show, close)
   }
 
   function settings() {
-    show('rss', 'Haber kaynağı',
-      '<form novalidate><label for="rss-url">RSS veya Atom adresi</label>' +
+    show('rss', T('Haber kaynağı'),
+      '<form novalidate><label for="rss-url">' + T('RSS veya Atom adresi') + '</label>' +
       '<input class="field" id="rss-url" type="url" maxlength="2048" placeholder="https://example.org/feed.xml" ' +
       'autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" value="' + escapeText(url) + '">' +
-      '<p class="hint">Herkese açık bir HTTPS adresi gir. Adres bu tarayıcıda saklanır ve akışı almak için SmartDesk sunucusuna gönderilir. Gizli bağlantı kullanma.</p>' +
+      '<p class="hint">' + T('Herkese açık bir HTTPS adresi gir. Adres bu tarayıcıda saklanır ve akışı almak için SmartDesk sunucusuna gönderilir. Gizli bağlantı kullanma.') + '</p>' +
       '<p class="hint" id="rss-status" role="status"></p><div class="actions">' +
-      (url ? '<button type="button" class="danger" data-act="news-clear">Kaynağı kaldır</button>' : '') +
-      '<button class="primary" id="rss-save">Kaydet</button></div></form>', 'rss-url');
+      (url ? '<button type="button" class="danger" data-act="news-clear">' + T('Kaynağı kaldır') + '</button>' : '') +
+      '<button class="primary" id="rss-save">' + T('Kaydet') + '</button></div></form>', 'rss-url');
   }
   function restartRotation() { advanceAt = Date.now() + 10000; }
   function card() {
     restartRotation();
     var story = items[index];
-    var configure = button('news-settings', 'sliders', 'Haber kaynağını düzenle', 0);
-    var reload = button('news-refresh', 'reload', 'Haberleri yenile', 0, !!request);
-    var out = '<div class="news-label"><h2 class="title">' + svg('news', 22) + 'Haberler</h2>' +
+    var configure = button('news-settings', 'sliders', T('Haber kaynağını düzenle'), 0);
+    var reload = button('news-refresh', 'reload', T('Haberleri yenile'), 0, !!request);
+    var out = '<div class="news-label"><h2 class="title">' + svg('news', 22) + T('Haberler') + '</h2>' +
       '<small>' + escapeText(source || 'RSS / Atom') + '</small></div>';
-    if (!url) return out + '<p class="news-message">Takip etmek istediğin haber akışını ekle.</p>' +
-      '<div class="news-actions"><button class="primary" data-act="news-settings">Kaynak ekle</button></div>';
+    if (!url) return out + '<p class="news-message">' + T('Takip etmek istediğin haber akışını ekle.') + '</p>' +
+      '<div class="news-actions"><button class="primary" data-act="news-settings">' + T('Kaynak ekle') + '</button></div>';
     out += configure;
     if (!story) return out + '<p class="news-message" role="status">' +
-      (failed && !request ? 'Akış alınamadı. Adresi ve bağlantını kontrol et.' : 'Haberler yükleniyor…') +
+      (failed && !request ? T('Akış alınamadı. Adresi ve bağlantını kontrol et.') : T('Haberler yükleniyor…')) +
       '</p><div class="news-actions">' + reload + '</div>';
     if (items.length > 1) out += button('news-rotate', paused ? 'play' : 'pause',
-      paused ? 'Otomatik geçişi başlat' : 'Otomatik geçişi duraklat', 0);
+      paused ? T('Otomatik geçişi başlat') : T('Otomatik geçişi duraklat'), 0);
     var target = ' href="' + escapeText(story.link) + '" target="_blank" rel="noopener noreferrer"';
     return out + '<a class="news-story"' + target + '><span class="news-meta">' +
-      (story.time ? measureTime(story.time) : 'Tarih belirtilmedi') +
-      (request ? ' · Yenileniyor…' : failed ? ' · Güncellenemedi' : '') +
+      (story.time ? measureTime(story.time) : T('Tarih belirtilmedi')) +
+      (request ? ' ' + T('· Yenileniyor…') : failed ? ' ' + T('· Güncellenemedi') : '') +
       '</span><strong>' + escapeText(story.title) + '</strong></a>' +
-      '<div class="news-actions"><a class="primary"' + target + '>Detay' + svg('external', 16) + '</a>' +
-      '<div class="news-controls">' + button('news-step', 'left', 'Önceki haber', -1, items.length < 2) +
+      '<div class="news-actions"><a class="primary"' + target + '>' + T('Detay') + svg('external', 16) + '</a>' +
+      '<div class="news-controls">' + button('news-step', 'left', T('Önceki haber'), -1, items.length < 2) +
       '<span class="count">' + (index + 1) + ' / ' + items.length + '</span>' +
-      button('news-step', 'right', 'Sonraki haber', 1, items.length < 2) + '</div>' + reload + '</div>';
+      button('news-step', 'right', T('Sonraki haber'), 1, items.length < 2) + '</div>' + reload + '</div>';
   }
   function refresh() {
     var node = el('card-news');
@@ -115,12 +116,12 @@ window.createNews = function (svg, button, escapeText, measureTime, show, close)
     var address = input ? feedAddress(input.value.trim()) : url;
     if (input) {
       if (!address) {
-        el('rss-status').textContent = 'Geçerli bir HTTPS akış adresi gir.';
+        el('rss-status').textContent = T('Geçerli bir HTTPS akış adresi gir.');
         input.focus();
         return;
       }
       el('rss-save').disabled = true;
-      el('rss-status').textContent = 'Akış kontrol ediliyor…';
+      el('rss-status').textContent = T('Akış kontrol ediliyor…');
     }
     var xhr = request = new XMLHttpRequest();
     refresh();
@@ -138,13 +139,13 @@ window.createNews = function (svg, button, escapeText, measureTime, show, close)
       if (input) {
         el('rss-save').disabled = false;
         if (!feed || address !== feedAddress(input.value.trim())) {
-          el('rss-status').textContent = !feed ? 'Akış okunamadı. Doğrudan RSS veya Atom bağlantısını kontrol et.' :
-            'Adres değişti. Tekrar kaydet.';
+          el('rss-status').textContent = !feed ? T('Akış okunamadı. Doğrudan RSS veya Atom bağlantısını kontrol et.') :
+            T('Adres değişti. Tekrar kaydet.');
           return refresh();
         }
         try { localStorage.setItem(key, address); }
         catch (e) {
-          el('rss-status').textContent = 'Tarayıcı adresi kaydedemedi.';
+          el('rss-status').textContent = T('Tarayıcı adresi kaydedemedi.');
           return refresh();
         }
         url = address;
@@ -168,7 +169,7 @@ window.createNews = function (svg, button, escapeText, measureTime, show, close)
     if (name === 'news-settings') return settings();
     if (name === 'news-clear') {
       try { localStorage.removeItem(key); }
-      catch (e) { el('rss-status').textContent = 'Adres kaldırılamadı.'; return; }
+      catch (e) { el('rss-status').textContent = T('Adres kaldırılamadı.'); return; }
       cancel();
       url = source = '';
       items = [];

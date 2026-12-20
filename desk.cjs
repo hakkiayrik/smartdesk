@@ -1,5 +1,7 @@
 // Board, credentials and backups never enter the public files map.
 const fs = require('node:fs');
+const { calendar, calendarUrl } = require('./google-calendar.cjs');
+const pairing = require('./pairing.cjs');
 const path = require('node:path');
 const { randomBytes, randomInt, createHash } = require('node:crypto');
 const dir = process.env.SMARTDESK_DATA || path.join(__dirname, '.smartdesk', 'desk');
@@ -21,7 +23,7 @@ function write(name, data) {
   fs.writeFileSync(temp, JSON.stringify(data), { mode: 0o600, flag: 'wx' });
   fs.renameSync(temp, file(name));
 }
-const widgets = 'tasks notes calendar weather news prayer humidity focus watch markets todoist'.split(' ');
+const widgets = 'tasks notes calendar weather news prayer humidity focus watch markets todoist gcal'.split(' ');
 function valid(s) {
   const obj = (o) => o && typeof o === 'object' && !Array.isArray(o);
   const str = (x) => typeof x === 'string';
@@ -80,9 +82,9 @@ function commit(data) {
   }
   return doc;
 }
-function issue() {
+function issue(issuer) {
   const code = String(randomInt(10000000, 100000000));
-  write('invite', { hash: digest(code), expires: Date.now() + 600000, left: 5 });
+  write('invite', { serial: id(), hash: digest(code), expires: Date.now() + 600000, left: 5, issuer });
   return code;
 }
 function pair(code) {
@@ -96,6 +98,7 @@ function pair(code) {
   fs.unlinkSync(file('invite'));
   const token = id();
   const users = read('devices', []);
+  if (invite.issuer && !users.includes(invite.issuer)) return null;
   users.push(digest(token));
   write('devices', users.slice(-20));
   return token;
@@ -216,6 +219,15 @@ async function api(req, res, url, host) {
     const token = req.headers['x-device'] || '';
     const devices = read('devices', []);
     if (!token || !devices.includes(digest(token))) return send(401);
+    if (url === '/api/invite' && method === 'POST') {
+      const code = issue(digest(token));
+      return send(200, { code, serial: read('invite').serial, image: pairing.qr(host, code).createDataURL(6, 24), ttl: 600 });
+    }
+    if (url === '/api/invite' && method === 'GET') {
+      const invite = read('invite');
+      const active = invite && invite.issuer === digest(token) && invite.expires > Date.now() && invite.left > 0;
+      return send(200, { serial: active ? invite.serial : null });
+    }
     if (url === '/api/unpair' && method === 'POST') {
       write(
         'devices',
@@ -233,6 +245,18 @@ async function api(req, res, url, host) {
       }
     }
     if (url === '/api/room' && method === 'GET') return send(200, { reading: read('sensor', null) });
+    if (url === '/api/gcal' && method === 'GET') {
+      const address = read('gcal')?.url;
+      if (!address) {
+        delete caches.gcal;
+        return send(200, { setup: true });
+      }
+      const account = digest(address);
+      if (caches.gcal?.account !== account) caches.gcal = { account };
+      const feed = await cached('gcal', 300000, () => calendar(address));
+      if (read('gcal')?.url !== address) return send(200, { setup: true });
+      return send(200, feed);
+    }
     if (url === '/api/todoist' && method === 'GET') {
       const key = read('todoist')?.token;
       if (!key) return send(200, { setup: true });
@@ -240,19 +264,32 @@ async function api(req, res, url, host) {
     }
     send(405);
   } catch (e) {
-    send(url === '/api/todoist' || url === '/api/markets' ? 502 : 500);
+    send(url === '/api/gcal' || url === '/api/todoist' || url === '/api/markets' ? 502 : 500);
   }
 }
 module.exports = { api, issue, valid, markets, todoist, sensor };
 if (require.main === module)
   (async () => {
     const op = process.argv[2];
-    if (op === 'pair') console.log('Tek kullanımlık kod (10 dakika)  ' + issue());
-    else if (op === 'revoke') {
+    if (op === 'pair') {
+      const host = pairing.cliHost();
+      const code = issue();
+      if (!host.startsWith('127.') && !host.startsWith('localhost:'))
+        console.log(pairing.qr(host, code).createASCII(1, 4));
+      console.log('Tek kullanımlık kod (10 dakika)  ' + code);
+    } else if (op === 'revoke') {
       write('devices', []);
       write('invite', {});
     } else if (op === 'sensor') sensor(JSON.parse(fs.readFileSync(0, 'utf8')));
-    else if (op === 'todoist') {
+    else if (op === 'calendar') {
+      const url = calendarUrl(fs.readFileSync(0, 'utf8').trim());
+      await calendar(url);
+      write('gcal', { url });
+      console.log('Google Takvim bağlandı. / Google Calendar connected.');
+    } else if (op === 'calendar-off') {
+      fs.rmSync(file('gcal'), { force: true });
+      console.log('Google Takvim bağlantısı kaldırıldı. / Google Calendar disconnected.');
+    } else if (op === 'todoist') {
       const token = fs.readFileSync(0, 'utf8').trim();
       if (!token) throw Error('token');
       await todoist(token);
