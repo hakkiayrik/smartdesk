@@ -6,11 +6,11 @@ Turn an old tablet or a desktop browser into a personal dashboard. Arrange your 
 
 [Quick start](#quick-start) · [Ubuntu setup](#run-on-ubuntu) · [iPad setup](#open-smartdesk-on-an-ipad) · [Device pairing](#pair-devices) · [Integrations](#integrations) · [Themes](#themes)
 
-![SmartDesk in dark mode with a calendar, weather, prayer times, and a sample news feed](SmartDesk.png)
+![SmartDesk in dark mode with a calendar, weather, prayer times, and a sample news feed](docs/screenshots/en/dashboard.png)
 
-[Light mode](SmartDesk-Gunduz.png) · [Layout settings](SmartDesk-Duzen.png) · [News source](SmartDesk-Haber.png) · [Standby](SmartDesk-Bekleme.png)
+[Light mode](docs/screenshots/en/light.png) · [Layout settings](docs/screenshots/en/layout.png) · [News source](docs/screenshots/en/news-source.png) · [Standby](docs/screenshots/en/standby.png)
 
-The screenshots show the Turkish interface with sample headlines, weather, and prayer times.
+The screenshots use sample headlines, weather data, and prayer times.
 
 ## Quick start
 
