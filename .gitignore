@@ -1,0 +1,12 @@
+.smartdesk/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+node_modules/
+__pycache__/
+assets/alacakaranlik.jpg
+assets/arka-plan.txt

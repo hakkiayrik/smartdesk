@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr" manifest="smartdesk.manifest">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SmartDesk" />
+    <meta name="theme-color" content="#101e48" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>SmartDesk</title>
+    <link rel="apple-touch-icon" href="assets/icon.png" />
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="scene" aria-hidden="true"></div>
+    <header>
+      <div class="brand">
+        <h1>
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <rect x="1" y="2" width="13" height="12" rx="3.5" />
+            <rect
+              x="18"
+              y="2"
+              width="12"
+              height="12"
+              rx="3.5"
+              transform="rotate(13 24 8)"
+              fill="#c7bcff"
+            />
+            <rect x="1" y="18" width="13" height="12" rx="3.5" fill="#c7bcff" />
+            <rect x="18" y="18" width="12" height="12" rx="3.5" /></svg
+          >SmartDesk
+        </h1>
+        <button
+          class="glass music"
+          data-act="music"
+          aria-label="Mac müzik kontrolü"
+          title="Mac müzik kontrolü"
+        >
+          <span data-icon="music"></span>
+        </button>
+        <button class="glass" data-act="reload" aria-label="Sayfayı yenile" title="Sayfayı yenile">
+          <span data-icon="reload"></span>
+        </button>
+      </div>
+      <nav aria-label="Pano araçları">
+        <button class="glass add" data-act="library" aria-label="Widget ekle">
+          <span data-icon="plus"></span><span class="add-label">Widget ekle</span>
+        </button>
+        <button class="glass" data-act="layout" aria-label="Panoyu düzenle" title="Panoyu düzenle">
+          <span data-icon="sliders"></span>
+        </button>
+        <button class="glass" id="expand" data-act="expand" aria-label="Tam ekran" title="Tam ekran">
+          <span data-icon="expand"></span>
+        </button>
+      </nav>
+    </header>
+    <main id="board">
+      <div id="hero">
+        <div id="clock">
+          <time id="digits"></time>
+          <div id="date"></div>
+        </div>
+      </div>
+      <div id="page-bar">
+        <div id="pages" role="group" aria-label="Panolar">
+          <button data-act="page" data-val="0" aria-pressed="true">Ana Pano</button>
+          <button data-act="page" data-val="1" aria-pressed="false">Çalışma</button>
+          <button data-act="page" data-val="2" aria-pressed="false">Ev</button>
+        </div>
+        <button id="sync" data-act="sync" aria-label="Sunucuya bağlan"></button>
+      </div>
+      <button id="station-clock" class="station-only" data-act="dial" type="button">
+        <svg id="analog" viewBox="0 0 300 300" aria-hidden="true"></svg>
+        <span id="digital" hidden>
+          <time id="station-time"></time>
+          <span id="station-date"></span>
+        </span>
+      </button>
+      <div id="cards"></div>
+      <div id="station-controls" class="station-only">
+        <button class="icon" data-act="layout" aria-label="Görünüm ayarları" title="Görünüm ayarları">
+          <span data-icon="sliders"></span>
+        </button>
+        <div id="station-steps">
+          <button class="icon" data-act="step" data-val="-1" aria-label="Önceki widget"><span data-icon="up"></span></button>
+          <span id="station-position" role="status"></span>
+          <button class="icon" data-act="step" data-val="1" aria-label="Sonraki widget"><span data-icon="down"></span></button>
+        </div>
+        <button class="icon" id="station-expand" data-act="expand" aria-label="Tam ekran"><span data-icon="expand"></span></button>
+      </div>
+    </main>
+    <div id="overlay" hidden>
+      <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="title" tabindex="-1">
+        <div class="heading">
+          <h2 id="title"></h2>
+          <button class="icon" data-act="close" aria-label="Kapat"><span data-icon="x"></span></button>
+        </div>
+        <div id="content"></div>
+      </section>
+    </div>
+    <div id="warning" role="alert" hidden>
+      Tarayıcı kaydedemiyor. Bu sayfayı yenilerseniz değişiklikleriniz kaybolabilir.
+    </div>
+    <noscript>Panoyu kullanmak için Safari ayarlarından JavaScript'i açın.</noscript>
+    <div id="startup-error" role="alert" hidden>
+      <strong>SmartDesk başlatılamadı.</strong>
+      <p>Sunucuya bağlıyken güncel sürümü aç. Safari verilerini silmene gerek yok.</p>
+      <a href="/ipad">Panoyu yeniden yükle</a>
+    </div>
+    <script src="prayer-data.js"></script>
+    <script src="sky.js"></script>
+    <script src="news.js"></script>
+    <script src="desk.js"></script>
+    <script src="standby.js"></script>
+    <script src="app.js"></script>
+    <script>
+      if (!window.smartDeskReady) document.getElementById('startup-error').hidden = false;
+    </script>
+  </body>
+</html>

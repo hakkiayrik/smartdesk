@@ -1,0 +1,15 @@
+[Unit]
+Description=SmartDesk
+
+[Service]
+WorkingDirectory=%h/smartdesk
+Environment=SMARTDESK_HOST=127.0.0.1
+EnvironmentFile=-%h/smartdesk/.smartdesk/server.env
+ExecStart=/usr/bin/node server.cjs
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,27 @@
+#!/bin/bash
+# Run from a terminal on the Ubuntu host. No API keys in history, argv or browser.
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+case "${1:-pair}" in
+  pair|revoke) node desk.cjs "${1:-pair}" ;;
+  todoist)
+    echo 'Todoist → Ayarlar → Entegrasyonlar → Geliştirici'
+    read -rsp 'API anahtarını yapıştırıp Enter’a bas (gizli giriş)  ' key
+    echo
+    printf '%s' "$key" | node desk.cjs todoist
+    unset key
+    ;;
+  sensor)
+    if ! /usr/bin/python3 -c 'import bleak' 2>/dev/null; then
+      echo 'BLE destekli bir adaptör tak. Ardından sudo apt install bluez python3-bleak çalıştır.'
+      exit 1
+    fi
+    /usr/bin/python3 sensor.py setup
+    mkdir -p "$HOME/.config/systemd/user"
+    install -m 600 smartdesk-sensor.service smartdesk-sensor.timer "$HOME/.config/systemd/user/"
+    systemctl --user daemon-reload
+    systemctl --user enable --now smartdesk-sensor.timer
+    ;;
+  *) echo './bagla [pair|todoist|sensor|revoke]'; exit 1 ;;
+esac
