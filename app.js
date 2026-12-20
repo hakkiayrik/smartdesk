@@ -714,11 +714,39 @@
   function appearance() {
     return state.appearance === 'dark' || state.appearance === 'light' ? state.appearance : 'auto';
   }
+  var nightThemes = (window.SmartSky && window.SmartSky.nightThemes) || {};
+  function nightChoice() {
+    return Object.prototype.hasOwnProperty.call(nightThemes, state.darkTint) ? state.darkTint : 'default';
+  }
+  function nightPicker() {
+    var html = '<div class="night-swatches" role="group" aria-label="' + T('Koyu tema rengi') + '">';
+    Object.keys(nightThemes).forEach(function (id) {
+      var theme = nightThemes[id], label = T(theme.label);
+      var colors = theme.swatch || [theme.accent, theme.colors[2], theme.colors[0]];
+      html += '<button data-act="night-tint" data-val="' + id + '" title="' + label +
+        '" aria-label="' + label + '" aria-pressed="' + (nightChoice() === id) + '">' +
+        '<span style="background:linear-gradient(135deg,' + colors.join(',') + ')">' +
+        svg('check', 18) + '</span></button>';
+    });
+    return html + '</div>';
+  }
+  function applyNightTint(mode) {
+    var root = document.documentElement;
+    var theme = nightThemes[nightChoice()];
+    var active = mode === 'dark' && theme && theme.accent;
+    if (active) {
+      root.style.setProperty('--night-accent', theme.accent);
+      root.style.setProperty('--night-panel', theme.panel);
+      root.style.setProperty('--night-fill', theme.colors[2]);
+      root.setAttribute('data-night-tint', nightChoice());
+    } else root.removeAttribute('data-night-tint');
+  }
   function paintSky() {
     var ts = timestamp();
     skyMinute = Math.floor(ts / 60000);
     if (inStation()) {
       lastSky = null;
+      applyNightTint('station');
       document.documentElement.setAttribute('data-theme','dark');
       document.querySelector('meta[name="theme-color"]').setAttribute('content','#000000');
       return;
@@ -728,7 +756,7 @@
           ts / 1000,
           dynamicSky() ? state.weather : null,
           state.solar,
-          appearance()
+          appearance(), nightChoice()
         )
       : null;
     var background = palette ? palette.sky : '';
@@ -736,6 +764,7 @@
     lastSky = background;
     el('scene').style.backgroundImage = background;
     if (palette) {
+      applyNightTint(palette.mode);
       document.documentElement.setAttribute('data-theme', palette.mode);
       el('digits').style.backgroundColor = palette.clockTint || '';
       document.querySelector('meta[name="theme-color"]').setAttribute('content', palette.chrome);
@@ -1036,10 +1065,9 @@
       '<button data-act="design" data-val="board" aria-pressed="' + !active + '">' + T('Klasik pano') + '</button>' +
       '<button data-act="design" data-val="station" aria-pressed="' + active + '">' + T('Bekleme İstasyonu') + '</button></div>';
     if (!station) out = '<p class="hint">' + T('Bekleme ekranı yüklenemedi.') + ' <a href="/ipad">' + T('Güncel panoyu aç') + '</a></p>';
-    out += '<div class="language-row"><span>' + T('Dil') + '</span>' +
-      '<div class="theme-options designs" role="group" aria-label="' + T('Dil') + '">' +
+    out += '<div class="theme-options designs" role="group" aria-label="' + T('Dil') + '">' +
       '<button data-act="language" data-val="tr" lang="tr" aria-pressed="' + !english + '">Türkçe</button>' +
-      '<button data-act="language" data-val="en" lang="en" aria-pressed="' + english + '">English</button></div></div>';
+      '<button data-act="language" data-val="en" lang="en" aria-pressed="' + english + '">English</button></div>';
     if (active) {
       return show('layout',T('Görünüm ayarları'),out +
         '<p class="hint">' + T('Analog ve dijital arasında geçmek için saate dokun. Widget değiştirmek için sağ tarafı yukarı veya aşağı kaydır.') + '</p>' +
@@ -1057,7 +1085,7 @@
         modes[mode] +
         '</button>';
     });
-    out += '</div><p class="hint">' + T('Kart başlığına basılı tutup sürükle veya aşağıdaki tutamaçları kullan.') + '</p>';
+    out += '</div>' + nightPicker() + '<p class="hint">' + T('Kart başlığına basılı tutup sürükle veya aşağıdaki tutamaçları kullan.') + '</p>';
     if (state.clock) {
       out +=
         '<div class="row">' +
@@ -1449,6 +1477,15 @@
         break;
       case 'apply-location':
         applyLocation();
+        break;
+      case 'night-tint':
+        if (!Object.prototype.hasOwnProperty.call(nightThemes, v)) break;
+        state.darkTint = v;
+        persist();
+        paintSky();
+        var swatches = document.querySelectorAll('[data-act="night-tint"]');
+        for (var sw = 0; sw < swatches.length; sw++)
+          swatches[sw].setAttribute('aria-pressed', String(swatches[sw].getAttribute('data-val') === v));
         break;
       case 'appearance':
         state.appearance = v;

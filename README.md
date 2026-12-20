@@ -46,9 +46,9 @@ Aynı adreste kayıtlı önceki pano ilk açılışta üç sayfaya dağıtılır
 
 ### Dil / Language
 
-**Panoyu düzenle → Dil → English** ile İngilizceye geçin. **Edit dashboard → Language → Türkçe** ile Türkçeye dönün. Tercih her tarayıcı için ayrıdır. Dil değiştiğinde sayfa yenilenir. Kişisel kayıtlar ve dış kaynakların içeriği çevrilmez. Saat dilimi Türkiye saati olarak kalır.
+**Panoyu düzenle → English** ile İngilizceye geçin. **Edit dashboard → Türkçe** ile Türkçeye dönün. Tercih her tarayıcı için ayrıdır. Dil değiştiğinde sayfa yenilenir. Kişisel kayıtlar ve dış kaynakların içeriği çevrilmez. Saat dilimi Türkiye saati olarak kalır.
 
-To use SmartDesk in English, open **Panoyu düzenle → Dil → English**. The language setting is local to this browser. Use **Add widget → Google Calendar** for a read-only agenda and **Synced → Add device via QR code** to pair a second device.
+To use SmartDesk in English, open **Panoyu düzenle → English**. The language setting is local to this browser. Use **Add widget → Google Calendar** for a read-only agenda and **Synced → Add device via QR code** to pair a second device.
 
 ### Bekleme İstasyonu
 
@@ -163,6 +163,8 @@ Sunucu yalnızca genel IPv4 adresine çözümlenen alan adlarını, standart HTT
 ## Arka plan
 
 **Panoyu düzenle** menüsündeki **Otomatik** modu varsayılan olarak seçilidir. Pano Pendik’te gün doğarken açık, gün batarken koyu temaya geçer. İsterseniz **Açık** veya **Koyu** seçerek görünümü sabitleyebilirsiniz. Seçim tarayıcıda saklanır.
+
+Koyu görünüm etkinken tema düğmelerinin altında renk seçenekleri belirir. **Varsayılan**, **Gece mavisi**, **Mor**, **Zümrüt**, **Bordo** ve **Grafit** arasından seçim yapın. Bu renk yalnızca bu tarayıcıda saklanır. Otomatik modda gün batınca tekrar uygulanır. Açık görünüm ve Bekleme İstasyonu etkilenmez.
 
 **Hava durumuna göre renklendir** ayarı her üç modda da kullanılabilir. Hava durumu kartı gizli olsa bile renkler Pendik’in hava koşullarını takip eder. 90 dakikadan eski hava bilgisi varsa o anki temanın nötr renkleri kullanılır. [Open-Meteo](https://open-meteo.com/en/docs) üzerinden alınan gün doğumu ve batımı saatleri yedi gün için kaydedilir. Kayıtlı tarihler dışında otomatik geçiş için Pendik’e göre yaklaşık mevsimsel saatler kullanılır.
 

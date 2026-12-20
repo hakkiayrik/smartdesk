@@ -1967,10 +1967,7 @@ body.station { overflow:hidden; background:#000; color:#f5f5f7; }
   .station-rise, .station-fall {animation:none;}
 }
 
-/* Per-device language, pairing and read-only calendar */
-.language-row { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center;
-  -webkit-justify-content:space-between; justify-content:space-between; margin:0 0 12px; font-weight:500; }
-.language-row .theme-options { width:65%; max-width:260px; margin:0; }
+/* Pairing and read-only calendar */
 .invite-open svg { margin-right:8px; }
 #invite { text-align:center; }
 #invite img { display:block; width:222px; max-width:100%; margin:0 auto 12px; border-radius:12px; image-rendering:pixelated; }
@@ -1985,3 +1982,27 @@ body.station { overflow:hidden; background:#000; color:#f5f5f7; }
 .agenda-line time { width:68px; -webkit-flex:none; flex:none; font-size:13px; font-variant-numeric:tabular-nums; }
 .agenda-line span { min-width:0; word-wrap:break-word; overflow-wrap:anywhere; }
 .gcal code { white-space:normal; overflow-wrap:anywhere; }
+
+/* Match the mode switch width, including on narrow phones. */
+.night-swatches { display:-webkit-flex; display:flex; margin:7px -3px 0; }
+[data-theme='light'] .night-swatches { display:none; }
+.night-swatches button { width:16.6667%; height:44px; padding:4px 5px; border-radius:13px; }
+.night-swatches span {
+  display:block; height:100%; line-height:36px; border-radius:10px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.27);
+}
+.night-swatches svg { visibility:hidden; color:white; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.night-swatches [aria-pressed=true] span { box-shadow:0 0 0 2px #fff, inset 0 0 0 2px rgba(8,14,24,.5); }
+.night-swatches [aria-pressed=true] svg { visibility:visible; }
+[data-night-tint] #dialog { background:var(--night-panel); border-color:rgba(255,255,255,.22); }
+[data-night-tint] #pages button[aria-pressed=true],
+[data-night-tint] .today span,
+[data-night-tint] .primary { background:var(--night-accent); color:#101722; }
+[data-night-tint] .theme-options [aria-pressed=true],
+[data-night-tint] .width-options [aria-pressed=true] { background:var(--night-fill); }
+[data-night-tint] .flip-dots:after,
+[data-night-tint] .calendar .title svg { color:var(--night-accent); }
+[data-night-tint] h1 rect[fill] { fill:var(--night-accent); }
+[data-night-tint] .option input { accent-color:var(--night-accent); }
+[data-night-tint] .card { background:linear-gradient(140deg,rgba(255,255,255,.12),rgba(255,255,255,.045)),rgba(0,0,0,.16); }
+[data-night-tint] .flip-face i { background:var(--night-panel); }

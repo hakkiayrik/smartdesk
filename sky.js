@@ -27,6 +27,16 @@
     storm: ['#1e143d', '#0e1128', '#663473', '#30326b'],
     neutral: ['#101a35', '#0b1028', '#45377c', '#164765']
   };
+  // The default keeps the weather palette. Other choices tint the two glows
+  // as conditions change without losing the selected hue.
+  var nightThemes = {
+    default: { label: 'Varsayılan', swatch: ['#8c74de', '#3465ac', '#4cb5ba'] },
+    blue: { label: 'Gece mavisi', colors: ['#081938','#050d21','#154e92','#114675'], accent: '#99cfff', panel: '#162d4b' },
+    violet: { label: 'Mor', colors: ['#210f39','#110d26','#5c338c','#3d2875'], accent: '#d2abff', panel: '#30234a' },
+    emerald: { label: 'Zümrüt', colors: ['#042727','#041618','#075d4d','#124d56'], accent: '#78e6c1', panel: '#153833' },
+    wine: { label: 'Bordo', colors: ['#310f22','#180c1a','#792543','#56203f'], accent: '#ffa7bd', panel: '#442135' },
+    graphite: { label: 'Grafit', colors: ['#191b21','#090b0e','#414751','#303640'], accent: '#dee3ed', panel: '#292d35' }
+  };
   function weatherKind(code) {
     if (code >= 95) return 'storm';
     if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
@@ -133,7 +143,13 @@
       ',0) 92%)'
     );
   }
-  function palette(timestamp, weather, daily, mode) {
+  function mix(a, b) {
+    var source = channels(a).split(','), tint = channels(b).split(',');
+    return '#' + source.map(function (c, i) {
+      return ('0' + Math.round(c * 0.8 + tint[i] * 0.2).toString(16)).slice(-2);
+    }).join('');
+  }
+  function palette(timestamp, weather, daily, mode, tint) {
     var fresh = weather && Math.abs(timestamp - weather.time) <= 5400;
     var kind = fresh ? weatherKind(weather.weather_code) : 'neutral';
     var minutes = Math.floor((timestamp + 10800) / 60) % 1440;
@@ -141,6 +157,8 @@
     var day = minutes >= Math.floor(sun[0]) && minutes < Math.floor(sun[1]);
     if (mode === 'light' || mode === 'dark') day = mode === 'light';
     var colors = (day ? dayColours : nightColours)[kind];
+    var custom = !day && Object.prototype.hasOwnProperty.call(nightThemes, tint) && nightThemes[tint].colors;
+    if (custom) colors = fresh ? custom.map(function (c, i) { return mix(c, nightColours[kind][i]); }) : custom;
     return {
       mode: day ? 'light' : 'dark',
       chrome: colors[0],
@@ -156,7 +174,7 @@
         ' 85%)'
     };
   }
-  var sky = { url: url, palette: palette, illustration: illustration };
+  var sky = { url: url, nightThemes: nightThemes, palette: palette, illustration: illustration };
   if (typeof module !== 'undefined' && module.exports) module.exports = sky;
   else root.SmartSky = sky;
 })(this);
