@@ -1,34 +1,49 @@
 # SmartDesk
 
-SmartDesk, eski bir tableti veya masaüstü tarayıcısını kişisel panoya dönüştürür. Takvimi, notları, görevleri, sayaçları ve isteğe bağlı haber akışını üç sayfada düzenleyebilirsiniz. Bekleme İstasyonu, saati seçtiğiniz tek bir kartla birlikte gösterir.
+**English** · [Türkçe](README.tr.md)
 
-![Koyu temada takvim, hava durumu, namaz vakitleri ve örnek haber akışı](SmartDesk.png)
+Turn an old tablet or a desktop browser into a personal dashboard. Arrange your calendar, notes, tasks, timers, and news across three pages. For a quieter display, switch to **Standby** to see a clock alongside one widget at a time.
 
-Ekran görüntülerindeki haberler, hava ve vakit değerleri örnektir. [Açık tema](SmartDesk-Gunduz.png) · [Pano düzeni](SmartDesk-Duzen.png) · [Haber kaynağı](SmartDesk-Haber.png) · [Bekleme İstasyonu](SmartDesk-Bekleme.png)
+[Quick start](#quick-start) · [Ubuntu setup](#run-on-ubuntu) · [iPad setup](#open-smartdesk-on-an-ipad) · [Device pairing](#pair-devices) · [Integrations](#integrations) · [Themes](#themes)
 
-## Hızlı başlangıç
+![SmartDesk in dark mode with a calendar, weather, prayer times, and a sample news feed](SmartDesk.png)
 
-Node.js 18.19 veya üzeri ve npm gerekir. Desteklenen bir LTS sürümünü tercih edin. Proje dizininde aşağıdaki komutu çalıştırıp tarayıcıda [yerel panoyu](http://127.0.0.1:8787/) açın. İlk kurulumda ve bağımlılıklar değiştiğinde kilit dosyasındaki paketleri kurun.
+[Light mode](SmartDesk-Gunduz.png) · [Layout settings](SmartDesk-Duzen.png) · [News source](SmartDesk-Haber.png) · [Standby](SmartDesk-Bekleme.png)
+
+The screenshots show the Turkish interface with sample headlines, weather, and prayer times.
+
+## Quick start
+
+Install Node.js 18.19 or later and npm. A supported LTS release is recommended. Run these commands to try SmartDesk on your computer.
 
 ```sh
+git clone https://github.com/hakkiayrik/smartdesk.git
+cd smartdesk
 npm ci --omit=dev --ignore-scripts
 SMARTDESK_HOST=127.0.0.1 node server.cjs
 ```
 
-**Güvenlik** — SmartDesk güvenilir bir yerel ağ için tasarlanmıştır. HTTP şifreleme sağlamaz. Sunucuyu doğrudan internete açmayın, port yönlendirmesi yapmayın. Ağa erişen cihazlar eşleştirme olmadan panoyu açabilir, hava durumu, fiyatlar ve akış gibi veri servislerini çağırabilir. Eşleştirme özel pano verilerine ve bağlı hizmetlere erişim verir. Kaynak kodunu paylaşırken çalışma dizininin tamamını sıkıştırmayın. Eşleştirme bilgileri, anahtarlar, ölçümler ve yedekler içerebilen `.smartdesk/` dizinini gizli tutun.
+Open [SmartDesk](http://127.0.0.1:8787/) on the same computer. To switch from Turkish to English, tap the settings icon (**Panoyu düzenle**) and choose **English**. The page will reload. Press **Ctrl+C** in the terminal to stop the server.
 
-## Ubuntu sunucusunda kullanma
+If you already have a checkout, start in the project directory and skip the first two commands. Run `npm ci --omit=dev --ignore-scripts` again when dependencies change.
 
-Projeyi `~/smartdesk` konumuna yerleştirin. Sunucu varsayılan olarak yalnızca kendi cihazından erişilebilir. Aynı ağdaki bir tabletten erişmek için aşağıdaki kurulumda Ubuntu bilgisayarın yerel IPv4 adresini girin. Adresi `hostname -I` ile kontrol edebilirsiniz. Mevcut bir ayarı korumak için adresi boş bırakın.
+> [!IMPORTANT]
+> Use SmartDesk only on a trusted local network. HTTP traffic is unencrypted. Keep the server off the public internet and avoid port forwarding. Anyone who can reach the server can open the app and request public data such as weather, prices, and news. Pairing grants access to private dashboard data and connected services.
+>
+> Keep `.smartdesk/` private. It can contain credentials, pairing data, readings, and backups. When sharing the source, use a Git archive instead of zipping your working directory.
 
-```sh
+## Run on Ubuntu
+
+Place the project in `~/smartdesk`. The bundled systemd user service listens on the local computer by default. To connect a tablet, run `hostname -I` on Ubuntu and identify the IPv4 address on the tablet's network. Enter that address when prompted below. Leave the prompt blank to keep the current setting.
+
+```bash
 cd ~/smartdesk
 npm ci --omit=dev --ignore-scripts
 mkdir -p ~/.config/systemd/user .smartdesk
 chmod 700 .smartdesk
-read -r -p 'Yerel IPv4 adresi (isteğe bağlı) ' yerel_ip
-if [ -n "$yerel_ip" ]; then
-  (umask 077 && printf 'SMARTDESK_HOST=%s\n' "$yerel_ip" > .smartdesk/server.env)
+read -r -p 'Local IPv4 address (optional) ' local_ip
+if [ -n "$local_ip" ]; then
+  (umask 077 && printf 'SMARTDESK_HOST=%s\n' "$local_ip" > .smartdesk/server.env)
 fi
 install -m 600 smartdesk.service ~/.config/systemd/user/
 systemctl --user daemon-reload
@@ -37,70 +52,145 @@ systemctl --user restart smartdesk
 journalctl --user -u smartdesk -n 10
 ```
 
-Servis Node.js için `/usr/bin/node` yolunu kullanır. Farklı bir kurulumda servis dosyasındaki yolu güncelleyin. Günlükteki adresi aynı yerel ağdaki iPad’de Safari ile açın. **Paylaş → Ana Ekrana Ekle → Ekle** yolunu izleyin. Ubuntu sunucusu çalışırken Mac kapalı olabilir.
+The service runs `/usr/bin/node`. If Node.js is installed elsewhere, edit the path in `smartdesk.service` before installing it. Open the URL printed in the log on a device on the same network. With Ubuntu hosting the dashboard, your Mac can stay off.
 
+### Manage the service
 
-**Ana Pano**, **Çalışma** ve **Ev** arasında üstteki sekmelerle veya sağa ve sola kaydırarak geçin. Haberler kartını kaydırmak haber değiştirir. Her sekmenin kartları ve sıralaması ayrıdır. Bir kartı farklı sayfalara da ekleyebilirsiniz. Aynı kartın içeriği ve genişlik ayarı tüm sayfalarda ortaktır. Saat ve tema da ortaktır. Açık sekme bu cihaza özeldir.
-
-Aynı adreste kayıtlı önceki pano ilk açılışta üç sayfaya dağıtılır. Eski tarayıcı kaydı korunur. Başka adreste veya başka bir tarayıcıda saklanan kayıtlara otomatik erişilemez.
-
-### Dil / Language
-
-**Panoyu düzenle → English** ile İngilizceye geçin. **Edit dashboard → Türkçe** ile Türkçeye dönün. Tercih her tarayıcı için ayrıdır. Dil değiştiğinde sayfa yenilenir. Kişisel kayıtlar ve dış kaynakların içeriği çevrilmez. Saat dilimi Türkiye saati olarak kalır.
-
-To use SmartDesk in English, open **Panoyu düzenle → English**. The language setting is local to this browser. Use **Add widget → Google Calendar** for a read-only agenda and **Synced → Add device via QR code** to pair a second device.
-
-### Bekleme İstasyonu
-
-**Panoyu düzenle → Bekleme İstasyonu** seçeneği siyah zemin üzerinde saati ve tek bir kartı yan yana açar. Dar telefonlarda dikey kullanım için saat üstte, kart altta yer alır. Saate dokunarak analog ve dijital arasında geçiş yapın. Saat, panodaki Türkiye saati düzeltmesini kullanır.
-
-Sağdaki kartı yukarı veya aşağı kaydırın. Sağ kenardaki oklar, fare tekerleği ve klavyedeki yukarı ve aşağı ok tuşları da kartı değiştirir. Uzun listeleri kaydırırken listenin sonuna veya başına ulaştıktan sonra bir kez daha kaydırın. Haber kartında yatay kaydırma haber değiştirir. Takvimde ay okları ve güne dokunarak etkinlik ekleme çalışır.
-
-Üç panoda açık olan kartlar sırayla birer kez gösterilir. Sağ üstteki ayarlar simgesinden **Klasik pano** seçeneğine dönerek kart ekleyebilir veya çıkarabilirsiniz. Seçilen görünüm, saat biçimi ve son kart yalnızca o tarayıcıda saklanır. Bekleme görünümü elle açılır ve cihazın otomatik ekran kilidi ayarını değiştirmez.
-
-### Cihaz bağlama ve yedekleme
-
-1. Ubuntu terminalinde veya SSH oturumunda `cd ~/smartdesk && ./bagla` çalıştırın. Yerel ağ adresi tanımlıysa terminaldeki QR kodunu yeni cihazın kamerasıyla tarayıp açılan sayfada **Cihazı bağla** düğmesine dokunun. QR okunmuyorsa aşağıdaki elle giriş yöntemini kullanın.
-2. Önce mevcut notlarınızın bulunduğu cihazda **Cihazı bağla** simgesine dokunup sekiz haneli kodu girin. Kod tek kullanımlıktır. On dakika veya beş hatalı deneme sonunda geçersiz olur. HTTP iletişimi şifrelenmez. Kodu ve site verilerini koruyun.
-3. **Eşitlendi** yazısını bekleyin. Her ek cihaz için yeni kod üretin. İlk bağlantıda iki farklı pano varsa kullanmak istediğiniz sürümü seçin. Mevcut sunucu kayıtlarını indirmek için **Sunucudaki panoyu al** düğmesine basın. Farklı sürümler otomatik birleştirilmez. Sunucudan alınan kopya eskisinin üzerine yazılmadan önce yerel pano tarayıcıda `smartdesk.before-sync` anahtarına kaydedilir.
-4. Eşlenen cihazlar tek bir ortak pano üzerinde okuma ve yazma yetkisine sahiptir. Notlar, görevler, takvim, elle girilen ölçümler, sayaçlar, namaz konumu ve düzen paylaşılır. Tarayıcı dili, hava durumu, RSS adresi, haber başlıkları, cihaz saati düzeltmesi ve oturum anahtarı paylaşılmaz. Değişiklikler kaydedilince sunucuya gönderilir. Diğer cihazlar açıkken yaklaşık 15 saniyede bir kontrol eder. Çevrimdışı değişiklikler tekrar bağlanınca gönderilir.
-5. **Bağlantıyı kes** cihazdaki yerel kopyayı korur. Kayıp cihazlar için Ubuntu’da `cd ~/smartdesk && ./bagla revoke` tüm cihaz anahtarlarını geçersiz kılar. İptal, başka bir cihazda önceden kaydedilmiş yerel veriyi silmez.
-
-**Başka bir cihaz eklemek için** eşleştirilmiş panoda **Eşitlendi → QR koduyla cihaz ekle** seçeneğini kullanın. Aynı ağdaki yeni cihazla kodu tarayıp bağlantıyı onaylayın. Kod yerel sunucuda üretilir. Kod 10 dakika içinde bir kez kullanılabilir. Yeni kod üretmek önceki kodu geçersiz kılar. Ekran görüntüsünü paylaşmayın. QR kodunu gören biri panoya ve bağlı hizmetlerin verilerine erişebilir. İlk bağlantıda tarayıcıyı seçerken Safari ve ana ekran uygulamasının farklı depolama alanları kullanabileceğini unutmayın. QR bir tarayıcı açıyorsa ve kurulu uygulamayı eşleştirmek istiyorsanız sayısal kodu uygulamaya girin.
-
-Ubuntu'daki `~/smartdesk/.smartdesk/desk/` dizinini paylaşmayın. `board.json` güncel panodur. `backups/` içinde son 20 kayıt ile değişiklik olan son 30 günün son sürümleri korunur. Yeni kayıt yoksa aynı veri tekrar kopyalanmaz. Bunlar aynı disktedir. Disk arızasına karşı başka bir ortama ayrıca şifreli yedek alın. Önceki bir kaydı geri almak için aşağıdaki komutları Ubuntu’da çalıştırın. Geri yükleme yeni bir sürüm oluşturur.
+The service definition lives in `~/.config/systemd/user/smartdesk.service`. Run these commands locally or over SSH as needed.
 
 ```sh
+systemctl --user status smartdesk
+journalctl --user -u smartdesk -n 50
+systemctl --user restart smartdesk
+```
+
+If the server's IP address changes, update `SMARTDESK_HOST` in `.smartdesk/server.env` and restart the service. To keep the service running after you sign out, use `loginctl enable-linger "$USER"` if your system allows it.
+
+## Open SmartDesk on an iPad
+
+1. Connect the iPad and the server to the same local network.
+2. **Ubuntu host** — Open the URL from the service log in Safari. **Mac host** — Run `npm ci --omit=dev --ignore-scripts` in the project folder before first use. Double-click `SmartDesk.command` or run `node server.cjs` in that folder. In Safari, open the local network URL shown in Terminal. Press **Ctrl+C** in Terminal to stop the server.
+3. In Safari, choose **Share → Add to Home Screen → Add**. The share icon inside SmartDesk opens the installation guide.
+4. With the server running, launch SmartDesk from the Home Screen. Tap the cloud icon in the top right to check the status. Look for **Ready offline**. If an update is available, tap **Reload dashboard**.
+5. To test offline startup, briefly turn off Wi-Fi, close SmartDesk completely, and reopen it from the Home Screen. If it fails, reconnect and open the same URL with the server running.
+
+SmartDesk runs as a [full-screen web app](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html). Safari and the Home Screen app may use separate storage. Create entries and pair devices in the view you plan to use. If your Mac's network address changes, use the new URL from Terminal. Keeping the same address helps preserve access to your browser data.
+
+## Use the dashboard
+
+### Pages and layout
+
+Switch between **Dashboard**, **Work**, and **Home** using the tabs or by swiping left or right. Swiping inside **News** changes stories. Each page has its own widget order. A widget can appear once on each page and shares its content and width across pages. The clock and theme also apply across pages. The active tab stays on this device.
+
+- **Add widget** lists widgets available for the current page. The clock appears at the top when enabled.
+- To move a widget, press and hold its title until the name appears beside your finger, then drag it into place. On a computer, drag the title with the mouse.
+- Under **Edit dashboard**, use the dotted handles or arrows to reorder widgets. Choose **Tile** to share a row equally with another tile or **Full width** to occupy the whole row. Paired devices share the order and sizes.
+- The minus button hides a widget and keeps its contents. **Clear examples** removes the sample tasks and notes.
+
+When upgrading from a single-page dashboard, SmartDesk distributes the widgets across three pages on first launch and keeps the original browser record. It can only migrate data from the same browser and site address.
+
+### Language and time
+
+Choose **Panoyu düzenle → English** to switch to English or **Edit dashboard → Türkçe** to return to Turkish. Each browser saves its own preference. Changing the language reloads the page. Personal entries and external content stay in their original language.
+
+The clock, calendar, and prayer times use Türkiye time (UTC+3) in both languages. At startup and every 15 minutes, SmartDesk compares the device clock with the server clock. It uses the last saved offset offline and leaves the system clock unchanged. If you adjust the iPad clock manually, check the server time and reload the dashboard on the same network.
+
+### Standby
+
+Select **Edit dashboard → Standby** to show a clock and one widget on a black background. On narrow phones in portrait orientation, the clock sits above the widget. Tap the clock to switch between analog and digital. Standby uses the same clock correction as the dashboard.
+
+Swipe up or down on the widget to cycle through the widgets enabled across all three pages. Each appears once. You can also use the arrows on the right, the mouse wheel, or the keyboard's up and down arrows. For long lists, scroll to either end and swipe once more. Swipe horizontally inside **News** to change stories. In **Calendar**, use the month arrows or tap a date to add an event.
+
+To add or remove widgets, open settings in the top right and choose **Dashboard**. The browser remembers the view, clock style, and last widget. You start Standby manually. It leaves the device's auto-lock settings unchanged.
+
+### Everyday widgets
+
+| Widget | How to use it |
+| --- | --- |
+| **Calendar** | Tap a date to add an event. A dot marks a date with entries. Tap the month name to return to today. |
+| **Tasks** and **Notes** | Tap the circle to complete a task. Tap a task or note to edit or delete it. Scroll inside the widget to browse longer lists. |
+| **Focus timer** | Start a 25-minute session or set a duration of 1–99 minutes using the settings icon. The timer displays **Done!** silently when time runs out. |
+| **Room climate** | Choose **Add reading** to record humidity and temperature, or [connect a Bluetooth sensor](#xiaomi-temperature-and-humidity-sensor). |
+
+**Prayer times** defaults to Pendik, Istanbul. Tap the place name to change the province and district. After Isha, the countdown shows the time until the next day's Fajr. The first download requires internet access. SmartDesk stores the [EzanVakti](https://ezanvakti.emushaf.net/) schedule in the browser and refreshes it when ten days remain. Saved dates are available offline.
+
+**Weather** updates every 15 minutes using [Open-Meteo](https://open-meteo.com/). The default location is near central Pendik, independent of the prayer location. SmartDesk does not request GPS access. Offline, the widget shows the last reading and its timestamp. Animated icons reflect the conditions in both Dashboard and Standby. Clear and partly cloudy skies show the sun by day and the moon at night. Browsers that support **Reduce Motion** keep the icons still when that preference is enabled.
+
+## Themes
+
+Open **Edit dashboard** and select **Auto**, **Light**, or **Dark**. The default, **Auto**, switches to light mode at sunrise in Pendik and dark mode at sunset.
+
+In dark mode, choose **Default**, **Midnight blue**, **Purple**, **Emerald**, **Burgundy**, or **Graphite** below the mode selector. The color stays in this browser and returns at sunset in Auto mode. Light mode and Standby keep their own appearance.
+
+**Use weather colors** adjusts all three modes to conditions in Pendik, even when the Weather widget is hidden. If the weather data is more than 90 minutes old, SmartDesk uses the theme's neutral colors. It caches seven days of sunrise and sunset times from [Open-Meteo](https://open-meteo.com/en/docs) and uses seasonal estimates for Pendik outside that range.
+
+Translucent layers give widgets a frosted-glass appearance. Browsers that support background blur also soften the area behind each widget.
+
+## Pair devices
+
+Start with the device that holds the notes and tasks you want to keep. Pairing gives each device read and write access to one shared dashboard.
+
+1. In a terminal on the Ubuntu host or over SSH, run `cd ~/smartdesk && ./bagla`.
+2. If you configured a local network address, scan the QR code in the terminal and tap **Pair device** on the page that opens. Alternatively, open SmartDesk on the device, choose **Pair device**, and enter the eight-digit code.
+3. If the local and server dashboards differ, choose **Use server dashboard** to download the server copy or **Send this dashboard** to share the local copy. SmartDesk does not merge the two versions. Before replacing a local dashboard, it saves a copy under `smartdesk.before-sync` in browser storage.
+4. Wait for **Synced**. To add another device, choose **Synced → Add device via QR code** on a paired device. Scan the code on the new device on the same network and confirm. You can also run `./bagla` again on the server.
+
+Each code works once and expires after 10 minutes or five failed attempts. Generating a new code invalidates the previous one. **Keep the code and screenshots of it private.** Anyone with the code and network access can pair a device and read connected account data. If scanning opens Safari and you want to pair the Home Screen app, enter the numeric code in that app.
+
+### What syncs
+
+| Shared across paired devices | Local to each browser |
+| --- | --- |
+| Notes, tasks, calendar entries, manual readings, timers, and prayer location | Interface language, weather cache, news feed URL and headlines, clock correction, and device credentials |
+| Widget order and width, clock settings, appearance mode, and weather color setting | Active tab, dark theme color, Dashboard or Standby view, Standby clock style, and last Standby widget |
+
+SmartDesk sends saved changes to the server. Other open devices check for updates about every 15 seconds. Offline changes upload when the device reconnects.
+
+Choose **Disconnect and keep local data** to disconnect one device. If a device is lost, run `cd ~/smartdesk && ./bagla revoke` on Ubuntu to revoke **all** device keys. Pair the devices you trust again. Revoking access leaves previously saved copies on those devices.
+
+### Backups and recovery
+
+Keep `~/smartdesk/.smartdesk/desk/` private. The current dashboard is in `board.json`. The `backups/` directory holds the last 20 revisions and the final version from each of the last 30 days with changes. Unchanged data does not create a new backup. These files share the server's disk, so keep an encrypted copy on separate storage as well.
+
+To restore a backup on Ubuntu, choose a filename from the list and enter it without the `.json` extension. Restoring an earlier dashboard creates a new revision.
+
+```bash
 cd ~/smartdesk
 ls .smartdesk/desk/backups
-# Listeden dosya adını .json uzantısı olmadan girin
-read -r surum
+read -r -p 'Backup name without .json ' revision
 systemctl --user stop smartdesk
-node desk.cjs restore "$surum"
+node desk.cjs restore "$revision"
 systemctl --user start smartdesk
 ```
 
-### Google Takvim
+## Integrations
 
-**Widget ekle → Google Takvim** ile salt okunur ajandayı istediğiniz panoya ekleyin. Klasik **Takvim** kartındaki kişisel etkinlikleriniz ayrı kalır. SmartDesk Google hesabınızda etkinlik oluşturmaz veya düzenlemez.
+### Google Calendar
 
-1. Bilgisayarda Google Takvim’i açın. **Ayarlar → Takvimlerimin ayarları → Takvim adı → Takvimi entegre et** bölümünden **iCal biçimindeki gizli adres** bağlantısını kopyalayın. [Google’ın yardım sayfası](https://support.google.com/calendar/answer/37648?hl=tr) bağlantının nerede olduğunu açıklar. İş veya okul hesaplarında yönetici bu seçeneği kapatabilir. Takviminizi herkese açmanız gerekmez.
-2. Sunucudaki proje dizininde `./bagla calendar` çalıştırın. Adresi yalnızca gizli giriş alanına yapıştırıp Enter’a basın. Adresi komut satırı argümanına, tarayıcıya, sohbete veya Git’e yazmayın. Bağlantı doğrulandıktan sonra adres sunucuda `.smartdesk/desk/gcal.json` dosyasında saklanır.
-3. Cihazı eşleştirin. Kartın yenile simgesine dokunun. Bugün dahil yedi takvim günündeki devam eden ve yaklaşan ilk 100 etkinlik Türkiye saatiyle gösterilir. Tüm gün etkinlikleri ve tekrarlar desteklenir. Sunucu, kart açıkken takvimi yaklaşık beş dakikada bir günceller. Akış boyutu en fazla 8 MB olabilir.
-4. Bağlantıyı kaldırmak için `./bagla calendar off` çalıştırın. Açık panoları yenileyin. Adres başkasının eline geçtiyse Google Takvim’de gizli adresi sıfırlayın.
+Choose **Add widget → Google Calendar** for a read-only agenda. Your entries in the built-in **Calendar** stay separate. SmartDesk cannot create or edit Google Calendar events through this feed.
 
-**Gizlilik** — Tüm eşleştirilmiş cihazlar etkinlik başlıklarına ve saatlerine erişebilir. SmartDesk açıklamaları, konumları, katılımcıları veya gizli adresi tarayıcıya göndermez. Etkinlikler ortak pano dosyasına ve yedeklerine eklenmez. Yerel ağdaki HTTP trafiği şifreli olmadığından yalnızca güvendiğiniz ağ ve cihazları kullanın.
+1. On a computer, open Google Calendar settings. Under **Settings for my calendars**, choose your calendar, then **Integrate calendar**. Copy the **Secret address in iCal format**. See [Google's calendar guide](https://support.google.com/calendar/answer/37648?hl=en) for details. Work or school administrators may disable this option. Your calendar can stay private.
+2. Run `cd ~/smartdesk && ./bagla calendar` on the server. Paste the URL only at the hidden prompt and press Enter. Keep it out of command arguments, browser address bars, chat, and Git. After validation, SmartDesk stores it on the server in `.smartdesk/desk/gcal.json`.
+3. [Pair the device](#pair-devices) and tap the widget's refresh icon. The agenda shows up to 100 ongoing and upcoming events across seven calendar days, including today, in Türkiye time. It supports all-day and recurring events. While the widget is open, the server refreshes the feed about every five minutes. The feed size limit is 8 MB.
+4. To disconnect, run `./bagla calendar off` in the project directory and reload open dashboards. If the URL was exposed, reset the secret address in Google Calendar.
 
-### Todoist ve fiyatlar
+**Privacy** — All paired devices can read event titles and times. The server keeps descriptions, locations, attendees, and the secret URL out of browser responses. Google events stay out of the shared dashboard file and its backups. Only use trusted devices and networks because local HTTP traffic is unencrypted.
 
-SmartDesk, Todoist tarafından oluşturulmamıştır, Todoist ile bağlantılı değildir ve Todoist tarafından desteklenmemektedir. Yalnızca kendi sunucunuzda kendi kişisel API anahtarınızı kullanın. Eşleştirilmiş tüm cihazlar bağlı hesabın görevlerini görebilir. Başkalarına hizmet sunan bir sürüm için [OAuth](https://developer.todoist.com/) kullanın.
+### Todoist
 
-- **Çalışma → Todoist** eşleştirilmiş cihazlarda bugünkü ve gecikmiş ilk 100 görevi gösterir. Başkasına atanmış görevler hariçtir. Görev bağlantısı Todoist’i açar. SmartDesk bu görevlerde değişiklik yapmaz. Ubuntu’da `cd ~/smartdesk && ./bagla todoist` çalıştırıp [Todoist API anahtarını](https://www.todoist.com/help/todoist/integrations/find-your-api-token-Jpzx9IIlB) gizli alana girin. Anahtar doğrulandıktan sonra yalnızca sunucuda tutulur. Kart açıkken yaklaşık dakikada bir yenilenir.
-- **Ev → Döviz ve altın** kartı [Trunçgil Finans](https://finans.truncgil.com/docs/) verilerinden USD, EUR ve gram altın alış ve satış fiyatlarını TL olarak, değişimi yüzde olarak gösterir. Beş dakikada bir yenilenir. Kaynak zamanı ve eski veri uyarısı kartta görünür.
+Run `cd ~/smartdesk && ./bagla todoist` on Ubuntu and paste your [personal API token](https://www.todoist.com/help/todoist/integrations/find-your-api-token-Jpzx9IIlB) at the hidden prompt. SmartDesk validates the token and stores it only on the server.
 
-### Xiaomi sıcaklık ve nem sensörü
+**Work → Todoist** shows up to 100 overdue tasks and tasks due today, excluding tasks assigned to someone else. It refreshes about once a minute while open. Select a task to open it in Todoist. SmartDesk leaves tasks unchanged. All paired devices can see the connected account's tasks.
 
-**Ev → Oda iklimi** kartına elle sıcaklık ve nem girilebilir. Otomatik okumalar için Ubuntu’da BLE destekli bir adaptör ve EBE0CCC1 bildirimlerini destekleyen bir termometre gerekir. [MHO-C401 ölçüm biçimi](https://github.com/OzzyCzech/MHO-C401) için hazırlanmıştır. Ürün adı tek başına donanım ve yazılım uyumluluğunu garanti etmez. BLE adaptörü hazır olduğunda Ubuntu'da şu komutları çalıştırın.
+SmartDesk is an independent project. Todoist did not create, sponsor, or endorse it and has no affiliation with it. Use your personal token only on your own server. Use [OAuth](https://developer.todoist.com/) for deployments that serve other users.
+
+### Currency and gold
+
+**Home → Currency and gold** displays buy and sell prices in Turkish lira for USD, EUR, and one gram of gold, along with percentage changes. The widget refreshes [Trunçgil Finans](https://finans.truncgil.com/docs/) data every five minutes and shows the source timestamp and a warning when prices are stale.
+
+### Xiaomi temperature and humidity sensor
+
+You can always enter readings manually in **Home → Room climate**. Automatic readings require a Bluetooth Low Energy (BLE) adapter on Ubuntu and a thermometer that supports `EBE0CCC1` notifications. SmartDesk reads the [MHO-C401 measurement format](https://github.com/OzzyCzech/MHO-C401). Check hardware and firmware compatibility even if the product name matches.
 
 ```sh
 sudo apt install bluez python3-bleak python3-dbus
@@ -109,92 +199,64 @@ cd ~/smartdesk
 ./bagla sensor
 ```
 
-Kendi sensörünüzü listeden seçin veya sensörün Bluetooth adresini girin. İlk ölçüm başarılı olunca beş dakikalık zamanlayıcı kurulur. Tarayıcıdan cihaz seçimi veya Bluetooth izni gerekmez. En yeni otomatik ya da elle girilmiş ölçüm gösterilir. Otomatik okuma 15 dakikadan eskiyse son kayıt olarak işaretlenir. Durumu `journalctl --user -u smartdesk-sensor -n 20` ile kontrol edin. Durdurmak için `systemctl --user disable --now smartdesk-sensor.timer` çalıştırın.
+Select your sensor from the list or enter its Bluetooth address. The first successful reading sets up a five-minute timer. Ubuntu handles Bluetooth access, so the browser needs no Bluetooth permissions. The widget shows the latest manual or automatic reading. After 15 minutes, an automatic reading is labeled **Last reading**.
 
-### Servis yönetimi
+Check progress with `journalctl --user -u smartdesk-sensor -n 20`. To stop automatic readings, run `systemctl --user disable --now smartdesk-sensor.timer`.
 
-Uygulama Ubuntu’da `~/smartdesk` dizininde çalışır. Kullanıcı servisi `~/.config/systemd/user/smartdesk.service` dosyasında tanımlıdır. Oturum kapandıktan sonra da çalışmasını isterseniz sisteminizin izinleri doğrultusunda `loginctl enable-linger "$USER"` kullanabilirsiniz. SSH ile bağlandıktan sonra durum, günlük ve yeniden başlatma komutlarını kullanabilirsiniz.
+### RSS and Atom news feeds
+
+News is off on a fresh installation. You choose the source.
+
+1. Select **Add widget → News → Add source**. If the widget is already on the page, tap **Add source**.
+2. Enter the direct HTTPS URL of a public RSS or Atom feed you have permission to use. **Save** checks the feed and keeps the previous address if the check fails.
+3. Tap a headline or **Read** to open the publisher's website. Swipe or use the arrows to change stories. Tap pause to stop the automatic 10-second rotation.
+4. Use the settings icon in the top right of the widget to edit the URL or choose **Remove source**. Hiding the widget preserves the source.
+
+The browser stores the URL locally and sends it to the SmartDesk server with each feed request. **Never use URLs containing passwords, private subscription links, or access keys.** The browser parses the XML and keeps the source name, up to 20 headlines, links, and available publication times in memory. SmartDesk skips article images and summaries and does not save the feed to disk. The widget refreshes about every 10 minutes while visible.
+
+Use the final feed URL because the server rejects redirects. The server accepts UTF-8 feeds up to 1 MB over the standard HTTPS port from hostnames that resolve to public IPv4 addresses. Article links must be absolute HTTP or HTTPS URLs.
+
+### Mac music controls
+
+1. Start `SmartDesk.command` on your Mac, then open `Muzik.command`. The first run requires Xcode Command Line Tools to compile the helper.
+2. If macOS requests permission, review the requesting app under **System Settings → Privacy & Security → Accessibility**. Read [Apple's guidance](https://support.apple.com/en-ie/guide/mac-help/mh43185/27/mac/27) and grant access only to an app you trust.
+3. On your iPad, open the Mac's local server URL and tap the music note beside SmartDesk. Enter the six-digit code from Terminal. It expires after five minutes or five attempts. Reopen `Muzik.command` for a new code.
+4. Start playback on the Mac. Use the music note menu to send previous track, play/pause, and next track commands. macOS determines which player handles the media keys.
+
+Keep the Mac awake and on the same trusted network as the iPad. Music controls use a separate pairing code and unencrypted HTTP. Only one browser can control playback at a time. Pairing a new browser replaces the previous connection. Tap **Unpair** to disconnect. Keep `.smartdesk/` private.
+
+## Storage and offline access
+
+SmartDesk saves the dashboard in the browser and, after pairing, on the server. Unpaired browsers have separate records. Clearing site data can remove local entries and cached files. SmartDesk has no sync integration with Apple Notes or Apple Calendar.
+
+The server delivers the dashboard files and forwards weather and prayer time requests. If the server is unavailable, the browser tries the providers directly. Notes and manual humidity readings stay out of those requests.
+
+The server must be running on first launch. For older versions of Safari, SmartDesk provides an [offline application cache manifest](https://developer.apple.com/library/archive/documentation/iPhone/Conceptual/SafariJSDatabaseGuide/OfflineApplicationCache/OfflineApplicationCache.html). The cloud indicator reports whether the browser saved the app files. Personal data is stored separately. Offline startup has yet to be verified on a physical iPad. If the app fails to reopen, start the server and try the same URL again.
+
+## Project files
+
+| Files | Purpose |
+| --- | --- |
+| `index.html`, `style.css`, `app.js` | Dashboard interface with ES5-compatible browser code |
+| `language.js`, `standby.js`, `sky.js` | Interface translations, Standby view, and weather-based themes |
+| `server.cjs`, `pairing.cjs` | HTTP server, QR codes, and the offline manifest for older Safari versions |
+| `desk.js`, `desk.cjs` | Dashboard sync, device access, backups, and connected services |
+| `google-calendar.cjs`, `news.js`, `rss.cjs` | Calendar and news feeds |
+| `media.cjs`, `media-keys.m` | Mac pairing and the helper that sends the three media keys |
+| `sensor.py` | Bluetooth sensor setup and readings on Ubuntu |
+
+The server defaults to port `8787`. Set `SMARTDESK_PORT` to change it. When started directly without `SMARTDESK_HOST`, it uses the IPv4 address of the `en0` interface if available, falling back to `127.0.0.1`. The Ubuntu user service explicitly defaults to `127.0.0.1`.
+
+The retro clock uses system fonts. Timers and temperature readings use a local copy of Outfit Light. See the [font license](assets/Outfit-LICENSE.txt).
+
+## Tests
+
+With dependencies installed, run the test suite from the project directory using a current Node.js LTS release.
 
 ```sh
-systemctl --user status smartdesk
-journalctl --user -u smartdesk -n 50
-systemctl --user restart smartdesk
+npm test
 ```
 
-Sunucunun yerel IP adresi değişirse `.smartdesk/server.env` içindeki `SMARTDESK_HOST` değerini güncelleyin ve `systemctl --user restart smartdesk` çalıştırın.
+## License
 
-## Mac üzerinden iPad’de açma
-
-1. Mac ile iPad’i aynı Wi-Fi ağına bağlayın.
-2. Sunucu çalışmıyorsa Mac’te `SmartDesk.command` dosyasını çift tıklayın. Terminal’den başlatmak için proje klasöründe `node server.cjs` çalıştırabilirsiniz. İlk kullanımdan önce proje klasöründe `npm ci --omit=dev --ignore-scripts` çalıştırın.
-3. Terminal’de görünen adresi iPad Safari’de açın. Sunucuyu durdurmak için Terminal’de Control + C tuşlarına basın.
-4. Safari’nin araç çubuğunda **Paylaş → Ana Ekrana Ekle → Ekle** yolunu izleyin. SmartDesk’in içindeki paylaş simgesi kurulum rehberini gösterir.
-5. Mac açıkken iPad’in ana ekranındaki SmartDesk simgesine dokunun. Sağ üstteki bulut düğmesi bu pencerenin çevrimdışı durumunu gösterir. **Çevrimdışı kullanıma hazır** yazısını bekleyin. Yeni sürüm hazırsa **Panoyu yenile** düğmesine dokunun.
-6. Cihazda kontrol etmek için iPad’in Wi-Fi bağlantısını kısa süreliğine kapatıp SmartDesk’i tamamen kapatın ve ana ekrandan tekrar açın. Açılmazsa Wi-Fi bağlantısını geri açıp aynı adrese bağlanın. Safari verilerini silmek notları ve çevrimdışı kopyayı kaldırabilir.
-
-Bu sürüm [ana ekrandan tam ekran açılan bir web uygulamasıdır](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html). Durum göstergesi, iPad’in yerel sayfa dosyalarını saklayıp saklamadığını bildirir. Kişisel kayıtlar ayrı tutulur. Mac kapalıyken müzik kontrolü kullanılamaz.
-
-Mac'in yerel ağ adresi değişirse başlangıç komutunun gösterdiği yeni adresi kullanın. Mümkünse aynı adresi koruyun. Kayıtlar her tarayıcı ve site adresine özeldir. Ana ekran ve Safari farklı kayıt alanları kullanabilir.
-
-## Kullanım
-
-- **Widget ekle** ile panoda görünmeyen araçları ekleyin. Her türden bir widget her sayfaya bir kez eklenebilir. Saat her zaman üstte durur.
-- **Saat ve takvim** namaz vakitleriyle aynı Türkiye saatini (UTC+3) kullanır. SmartDesk açılışta ve 15 dakikada bir sunucunun saatiyle iPad’in saati arasındaki farkı kontrol eder. Çevrimdışıyken son kaydedilen düzeltme kullanılır. iPad’in saatini elle değiştirirseniz sunucu saati doğruyken aynı Wi-Fi ağında panoyu yenileyin. SmartDesk iPad’in sistem saatini değiştirmez.
-- **Kartları taşıma** için iPad’de kartın başlığına kısa bir süre basılı tutun. Kartın adı parmağınızın yanında göründüğünde istediğiniz konumdaki karta sürükleyip bırakın. Bilgisayarda başlığı fareyle sürükleyebilirsiniz.
-- **Panoyu düzenle** bölümünde her kart için **Kutu** veya **Tam genişlik** seçin. Tam genişlikteki kart tek satır kaplar. Aynı satırda iki kutu varsa genişliği eşit paylaşır. Sıralamayı soldaki noktalı tutamaçlarla veya oklarla da değiştirebilirsiniz. Sıra ve boyutlar eşleştirilmiş cihazlarda paylaşılır. Eksi düğmesi kartı gizler ve içeriğini korur. **Örnekleri temizle** ile başlangıçtaki örnek görev ve notları kaldırabilirsiniz.
-- **Takvim** üzerinde bir güne dokunarak o güne etkinlik ekleyin. Noktalı günlerde kayıt vardır. Ay adına dokunarak bugüne dönün.
-- **Yapılacaklar** kartında daireye dokunarak görevi işaretleyin. Göreve veya nota dokunarak düzenleyin ya da silin. Uzun listeleri kart içinde kaydırın.
-- **Odak sayacı** başlangıçta 25 dakikadır. Karttaki ayar simgesinden 1 ile 99 dakika arasında süre belirleyin. Süre dolunca kartta “Bitti!” görünür. Sesli bildirim yoktur.
-- **Namaz vakitleri** ilk açılışta İstanbul, Pendik için gelir. Karttaki yer adına dokunarak il ve ilçeyi değiştirebilirsiniz. Vakitler Türkiye saatine göredir. Yatsıdan sonra ertesi günün imsak vaktine kalan süre görünür. İlk açılışta internet gerekir. Güncel tablo [EzanVakti](https://ezanvakti.emushaf.net/) üzerinden alınır ve tarayıcıda saklanır. Son on güne girildiğinde tablo yenilenir. Çevrimdışıyken eldeki günler kullanılabilir.
-- **Hava durumu** kartında [Open-Meteo](https://open-meteo.com/) verileri 15 dakikada bir yenilenir. Varsayılan konum yaklaşık Pendik merkezidir. Cihazın GPS konumuna erişilmez. Namaz vakitleri konumundan bağımsızdır. Bağlantı kesildiğinde en son kayıt saatiyle gösterilir. Hem klasik panoda hem de Bekleme İstasyonu’nda simge hava koşullarına göre hareket eder. Açık ve parçalı bulutlu havalarda gündüz güneş, gece ay görünür. Tarayıcı cihazın **Hareketi Azalt** tercihini destekliyorsa bu tercih açıkken simgeler sabit kalır.
-- **Oda iklimi** kartında **Ölçüm gir** ile nem ve sıcaklığı kaydedebilirsiniz. Otomatik okumalar için yukarıdaki Xiaomi kurulumunu kullanın.
-
-### İsteğe bağlı haber akışı
-
-1. **Widget ekle → Haberler → Kaynak ekle** yolunu izleyin. Eski panoda kart zaten varsa doğrudan **Kaynak ekle** düğmesine dokunun.
-2. Kullanma izniniz olan herkese açık bir RSS veya Atom akışının doğrudan HTTPS adresini girin. **Kaydet** akışı kontrol eder. Akış okunamazsa önceki adres korunur.
-3. Başlığa veya **Detay** düğmesine dokununca haber yayıncının sitesinde açılır. Sağ ve sol oklarla ya da kaydırarak haber değiştirin. Duraklatma simgesi 10 saniyelik otomatik geçişi durdurur.
-4. Kartın sağ üstündeki ayarlar simgesiyle adresi değiştirebilir veya **Kaynağı kaldır** ile silebilirsiniz. Kartı gizlemek kaynak ayarını silmez.
-
-Yeni kurulumda haber kartı kapalıdır. Hazır yayıncı yoktur. Adres yalnızca o tarayıcıda saklanır. SmartDesk sunucusu akışı almak için adresi her istekte geçici olarak alır. Parola, özel abonelik bağlantısı veya anahtar içeren URL kullanmayın. Akışın XML yanıtı tarayıcıda işlenir. Kart yayın adını, en fazla 20 başlığı, haber bağlantılarını ve varsa yayın saatlerini bellekte tutar. Haber görsellerini ayrıca indirmez, özetleri göstermez ve akışı diske kaydetmez. Kart görünürken yaklaşık 10 dakikada bir yenilenir.
-
-Sunucu yalnızca genel IPv4 adresine çözümlenen alan adlarını, standart HTTPS portunu ve en fazla 1 MB boyutunda UTF-8 akışları kabul eder. Yönlendirmeleri izlemez. Gerekirse yayıncının son akış adresini girin. RSS ve Atom için mutlak HTTP veya HTTPS haber bağlantıları gerekir.
-
-## Arka plan
-
-**Panoyu düzenle** menüsündeki **Otomatik** modu varsayılan olarak seçilidir. Pano Pendik’te gün doğarken açık, gün batarken koyu temaya geçer. İsterseniz **Açık** veya **Koyu** seçerek görünümü sabitleyebilirsiniz. Seçim tarayıcıda saklanır.
-
-Koyu görünüm etkinken tema düğmelerinin altında renk seçenekleri belirir. **Varsayılan**, **Gece mavisi**, **Mor**, **Zümrüt**, **Bordo** ve **Grafit** arasından seçim yapın. Bu renk yalnızca bu tarayıcıda saklanır. Otomatik modda gün batınca tekrar uygulanır. Açık görünüm ve Bekleme İstasyonu etkilenmez.
-
-**Hava durumuna göre renklendir** ayarı her üç modda da kullanılabilir. Hava durumu kartı gizli olsa bile renkler Pendik’in hava koşullarını takip eder. 90 dakikadan eski hava bilgisi varsa o anki temanın nötr renkleri kullanılır. [Open-Meteo](https://open-meteo.com/en/docs) üzerinden alınan gün doğumu ve batımı saatleri yedi gün için kaydedilir. Kayıtlı tarihler dışında otomatik geçiş için Pendik’e göre yaklaşık mevsimsel saatler kullanılır.
-
-Widget’lar fotoğraf olmadan yarı saydam renk katmanlarıyla buzlu cam görünümü kazanır. Tarayıcı destekliyorsa arka plan bulanıklığı da uygulanır.
-
-## Mac müzik kontrolü
-
-1. Mac’te `SmartDesk.command` çalışırken `Muzik.command` dosyasını açın. İlk kurulumda yardımcı programı derlemek için Mac’te Xcode komut satırı araçları gerekir.
-2. macOS isterse **Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik** bölümünde izin isteyen uygulamayı kontrol edin. [Apple’ın izin açıklamasını](https://support.apple.com/en-ie/guide/mac-help/mh43185/27/mac/27) inceleyip yalnızca güvendiğiniz uygulamaya izin verin.
-3. iPad’den Mac’in yerel sunucu adresine gidin ve SmartDesk yazısının yanındaki nota simgesine dokunun. Terminal’deki altı haneli kod beş dakika ve beş deneme için geçerlidir. Yeni kod için `Muzik.command` dosyasını yeniden açın.
-4. Mac’te oynatmayı başlatın. Nota simgesinden önceki parça, oynat/duraklat ve sonraki parça komutlarını gönderebilirsiniz. Hangi oynatıcının tepki vereceğini Mac belirler. Kullanılan uygulamanın medya tuşlarını desteklemesi gerekir.
-
-Mac açık, uyanık ve iPad’le aynı ağda olmalıdır. Sunucu HTTP kullanır. İletim şifrelenmediği için yalnızca güvendiğiniz bir yerel ağda kullanın. Bir seferde tek tarayıcı eşleşir. Yeni bir cihaz eşleştirdiğinizde eski bağlantı geçersiz olur. Bağlantıyı sona erdirmek için **Eşleştirmeyi kaldır** düğmesine dokunun. Eşleştirme bilgilerini içeren `.smartdesk` klasörünü paylaşmayın.
-
-## Saklama ve bağlantı
-
-Pano tarayıcıda saklanır. Eşleştirmeden sonra sunucuya da kaydedilir. Tarayıcı verilerini silmek bunları kaldırabilir. Apple Notlar veya Takvim ile eşitleme yapılmaz. Sunucu pano dosyalarını sunar ve hava durumu ile vakit sorgularını ilgili servislere iletir. Sunucuya erişilemezse tarayıcı servislere doğrudan bağlanmayı dener. Notlar ve elle girilen nem değerleri bu sorgulara eklenmez. Ağdaki diğer cihazlar bu sayfayı açabilir ve eşleştirilmemiş cihazlarda ayrı kayıtlar oluşur.
-
-İlk açılış için sunucu çalışmalıdır. Eski Safari için [Apple’ın çevrimdışı önbellek mekanizmasına](https://developer.apple.com/library/archive/documentation/iPhone/Conceptual/SafariJSDatabaseGuide/OfflineApplicationCache/OfflineApplicationCache.html) uygun bir dosya listesi sunulur. Cihazda çevrimdışı açılış doğrulanmadı. Sayfa yeniden açılmazsa sunucuyu çalıştırıp aynı adresi deneyin.
-
-## Dosyalar
-
-- `index.html`, `style.css` ve `app.js` tarayıcı arayüzünü içerir. JavaScript kodu ES5 sözdizimini kullanır.
-- `server.cjs` 8787 numaralı portta çalışır. `SMARTDESK_HOST` tanımlı değilse Mac’in en0 ağ adresini, o da yoksa 127.0.0.1 adresini kullanır. Eski Safari için dosya değişikliklerine göre güncellenen bir önbellek listesi sunar.
-- Retro saat sistem yazı tiplerini kullanır. Sayaçlar ve sıcaklık için Outfit Light yerel olarak yüklenir. Lisans [assets/Outfit-LICENSE.txt](assets/Outfit-LICENSE.txt) dosyasındadır.
-- `sky.js` hava durumuna göre renkleri hesaplar.
-- `media.cjs` eşleştirmeyi yönetir. `media-keys.m` yalnızca üç medya tuşunu gönderir.
-
-## Testler ve lisans
-
-Proje dizininde `node --test *.test.cjs` ile yerel testleri çalıştırın. Testler için güncel bir Node.js LTS sürümü kullanın.
-
-SmartDesk’in özgün kodu ve belgeleri [MIT lisansı](LICENSE) kapsamındadır. Yazı tipi ve dış hizmetler için [üçüncü taraf bildirimlerine](THIRD_PARTY_NOTICES.md) bakın. Hava durumu verileri [Open-Meteo](https://open-meteo.com/) tarafından [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) kapsamında sunulur. Ücretsiz API ticari olmayan kullanımla sınırlıdır.
+SmartDesk's original code and documentation are available under the [MIT License](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for fonts, dependencies, and external services. [Open-Meteo](https://open-meteo.com/) provides weather data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its free API is limited to non-commercial use.
