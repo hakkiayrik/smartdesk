@@ -799,8 +799,12 @@
         if (data.daily && Array.isArray(data.daily.sunrise) && Array.isArray(data.daily.sunset)) {
           state.solar = { sunrise: data.daily.sunrise, sunset: data.daily.sunset };
         }
+        if (data.daily && Array.isArray(data.daily.time) && data.daily.time.length) {
+          state.forecast = data.daily;
+        }
         save();
       }
+      if (currentDialog === 'forecast') el('content').innerHTML = weeklyForecast();
       paintSky();
       refreshWeatherAt = Date.now() + (weatherFailed ? 5 : 15) * 60000;
       refresh('weather');
@@ -811,8 +815,42 @@
     var date = key(d);
     return (trDate() === date ? '' : date.split('-').reverse().join('.') + ' ') + clockTime(d);
   }
+  function weeklyForecast() {
+    var daily = state.forecast, rows = '', sun = '';
+    var today = trDate(), last = trDate(6);
+    function reading(field, i) {
+      var value = daily[field] && daily[field][i];
+      return typeof value === 'number' && isFinite(value) ? value : null;
+    }
+    if (daily && Array.isArray(daily.time)) daily.time.slice(0, 7).forEach(function (time, i) {
+      if (typeof time !== 'number' || !isFinite(time)) return;
+      var date = turkeyDate(time * 1000), day = key(date);
+      if (day < today || day > last) return;
+      var low = reading('temperature_2m_min', i), high = reading('temperature_2m_max', i);
+      var code = reading('weather_code', i), rain = reading('precipitation_probability_max', i);
+      var label = day === today ? T('Bugün') : days[date.getUTCDay()];
+      rows += '<tr><th scope="row">' + label + '<small>' + date.getUTCDate() + ' ' +
+        months[date.getUTCMonth()] + '</small></th><td>' + (code === null ? '—' : weatherDescription(code)) +
+        '</td><td>' + (low === null ? '—' : Math.round(low) + '°') + ' / ' +
+        (high === null ? '—' : Math.round(high) + '°') + '</td><td>' +
+        (rain === null ? '—' : english ? rain + '%' : '%' + rain) + '</td></tr>';
+      if (day === today) {
+        var rise = reading('sunrise', i), set = reading('sunset', i);
+        if (rise !== null && set !== null) sun = '<p class="forecast-sun">' +
+          T('Gün doğumu') + ' <b>' + clockTime(turkeyDate(rise * 1000)) + '</b> · ' +
+          T('Gün batımı') + ' <b>' + clockTime(turkeyDate(set * 1000)) + '</b></p>';
+      }
+    });
+    if (!rows) return '<p class="hint">' +
+      (weatherBusy ? T('Hava durumu alınıyor…') : T('Haftalık tahmin alınamadı.')) + '</p>';
+    return sun + '<table class="forecast-table"><thead><tr><th>' + T('Gün') + '</th><th>' +
+      T('Hava durumu') + '</th><th>' + T('En düşük / yüksek') + '</th><th>' + T('Yağış olasılığı') +
+      '</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
   function weatherCard() {
-    var controls = button('weather-refresh', 'reset', T('Hava durumunu yenile'), 0, weatherBusy),
+    var controls = '<div class="row-buttons"><button class="forecast-open" data-act="forecast" aria-haspopup="dialog" title="' +
+      T('7 günlük tahmin') + '">' + (english ? 'Details' : 'Detay') + '</button>' +
+      button('weather-refresh', 'reset', T('Hava durumunu yenile'), 0, weatherBusy) + '</div>',
       w = state.weather;
     if (!w)
       return (
@@ -1453,6 +1491,9 @@
         break;
       case 'location':
         prayerSettings();
+        break;
+      case 'forecast':
+        show('forecast', 'Pendik · ' + T('7 günlük tahmin'), weeklyForecast());
         break;
       case 'weather-refresh':
         syncWeather();

@@ -4,7 +4,8 @@
   var url =
     'https://api.open-meteo.com/v1/forecast?latitude=40.88&longitude=29.26' +
     '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,is_day,wind_speed_10m' +
-    '&daily=sunrise,sunset&forecast_days=7&timezone=Europe%2FIstanbul&timeformat=unixtime';
+    '&daily=sunrise,sunset,weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max' +
+    '&forecast_days=7&timezone=Europe%2FIstanbul&timeformat=unixtime';
 
   // Base gradient and two soft pools of colour, with separate daylight and night tones.
   var dayColours = {

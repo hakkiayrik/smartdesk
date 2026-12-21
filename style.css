@@ -1163,6 +1163,31 @@ select.field option {
   font-weight: 500;
   color: white;
 }
+.forecast-open {
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(131, 162, 208, .16);
+  color: inherit;
+  font-size: 13px;
+}
+.forecast-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.forecast-table th, .forecast-table td {
+  padding: 9px 3px;
+  text-align: left;
+  border-bottom: 1px solid rgba(140, 155, 184, .3);
+}
+.forecast-table thead th, .forecast-table small {
+  font-size: 12px;
+  font-weight: normal;
+}
+.forecast-table small { display: block; }
+.forecast-table td:nth-child(3) { white-space: nowrap; }
+.forecast-table td:last-child { text-align: center; }
+.forecast-sun { font-size: 14px; }
 .source,
 .source a {
   font-size: 13px;
