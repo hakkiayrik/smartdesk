@@ -2138,7 +2138,7 @@ body:not(.station) #cards .card {
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 [data-theme="light"] body:not(.station) #cards .card {
-  background: rgba(255,255,255,.58); box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+  background: rgba(255,255,255,.52); box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
 }
 body:not(.station) #cards .card[data-columns="3"] { width: calc(33.333% - 12px); }
 body:not(.station) #cards .card[data-columns="2"] { width: calc(50% - 12px); }
