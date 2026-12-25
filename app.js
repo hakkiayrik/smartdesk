@@ -374,13 +374,28 @@
   function sizeBoard() {
     if (inStation()) return station.size();
     var columns = window.innerWidth > 880 ? 3 : window.innerWidth > 610 ? 2 : 1;
-    el('hero').hidden = !state.clock;
-    el('digits').className = state.seconds ? 'with-seconds' : '';
+    var hero = el('hero'), digits = el('digits');
+    hero.hidden = !state.clock;
+    hero.style.minHeight = '';
+    digits.style.fontSize = '';
+    digits.className = state.seconds ? 'with-seconds' : '';
     cardRows(columns).forEach(function (row) {
       row.forEach(function (id) {
         el('card-' + id).setAttribute('data-columns', row.length);
       });
     });
+    if (state.clock && pageCards().length <= 3) {
+      // Measure the actual wrapped rows and toolbar, including full-width cards.
+      var available = window.innerHeight - document.querySelector('header').offsetHeight
+        - el('page-bar').offsetHeight - el('cards').offsetHeight;
+      if (available > hero.offsetHeight) {
+        var panels = state.seconds ? 3 : 2;
+        var widthInEm = panels * 1.35 + (panels - 1) * 0.26;
+        var size = Math.floor(Math.min(available * 0.66, hero.clientWidth * 0.85 / widthInEm));
+        if (size > digits.offsetHeight) digits.style.fontSize = size + 'px';
+        hero.style.minHeight = available + 'px';
+      }
+    }
     var month = el('month');
     if (month) {
       var daySize = Math.min(
