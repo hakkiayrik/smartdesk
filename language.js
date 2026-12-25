@@ -305,6 +305,7 @@
     "Bordo": "Burgundy",
     "Grafit": "Graphite",
     "Google Takvim": "Google Calendar",
+    "Tekrar sınırına ulaşıldı. Bazı etkinlikler gösterilemiyor.": "Recurrence limit reached. Some events could not be listed.",
     "Tüm gün": "All day",
     "Başlıksız etkinlik": "Untitled event",
     "Yaklaşan etkinlik yok.": "No upcoming events.",
@@ -325,6 +326,8 @@
     "Kod üretilemedi. Tekrar dene.": "Could not generate a code. Try again.",
     "Kod yenile": "New code",
     "İptal": "Cancel",
+    "Pano başka bir sekmede değişti.": "The dashboard changed in another tab.",
+    "Diğer sürümü yedekle ve bu sekmeyi kaydet": "Back up the other version and save this tab",
     "Dil tercihi kaydedilemedi.": "Cannot save language preference."
   };
   function text(key) {

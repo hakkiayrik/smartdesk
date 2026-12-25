@@ -136,3 +136,40 @@ test('Google Calendar stays private and disconnecting drops cached results', asy
   fs.unlinkSync(config);
   assert.deepEqual((await api('gcal', 'GET', {}, owner)).data, { setup: true });
 });
+
+test('Todoist fetches and caches tasks per account, including concurrent account changes', async (t) => {
+  const owner = (await api('pair', 'POST', { code: desk.issue() })).data.token;
+  const config = path.join(dir, 'todoist.json');
+  const select = (token) => fs.writeFileSync(config, JSON.stringify({ token }));
+  const get = () => api('todoist', 'GET', {}, owner).then((response) => response.data);
+  const calls = [];
+  let release, started;
+  const inFlight = new Promise((resolve) => { started = resolve; });
+  t.mock.method(global, 'fetch', async (url, options) => {
+    const account = options.headers.Authorization.slice(7);
+    calls.push(account);
+    if (account === 'pending') {
+      started();
+      await new Promise((resolve) => { release = resolve; });
+    }
+    return { ok: true, json: async () => ({ results: [{ id: 'task', content: account }] }) };
+  });
+  select('first');
+  assert.equal((await get()).rows[0].text, 'first');
+  select('second');
+  assert.equal((await get()).rows[0].text, 'second');
+  assert.equal((await get()).rows[0].text, 'second');
+  select('pending');
+  const oldRequest = get();
+  await inFlight;
+  select('current');
+  try { assert.equal((await get()).rows[0].text, 'current'); }
+  finally { release(); }
+  assert.deepEqual(await oldRequest, { setup: true });
+  assert.equal((await get()).rows[0].text, 'current');
+  fs.unlinkSync(config);
+  assert.deepEqual(await get(), { setup: true });
+  select('current');
+  await get();
+  assert.deepEqual(calls, ['first', 'second', 'pending', 'current', 'current']);
+});

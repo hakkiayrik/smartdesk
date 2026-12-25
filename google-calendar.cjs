@@ -32,11 +32,37 @@ function timestamp(date, zone) {
   return ms;
 }
 
+// Seek only when the rule is a single, fixed interval in UTC. Other rules
+// retain their original DTSTART so BYxxx filters and local DST keep their phase.
+function recurrenceIterator(event, earliest) {
+  const rules = event.component.getAllProperties('rrule');
+  const start = event.startDate;
+  if (start.zone.tzid !== 'UTC' || rules.length !== 1 || event.component.hasProperty('rdate'))
+    return event.iterator();
+  const rule = rules[0].getFirstValue();
+  const seconds = { SECONDLY: 1, MINUTELY: 60, HOURLY: 3600, DAILY: 86400, WEEKLY: 604800 }[rule.freq];
+  if (!seconds || Object.keys(rule.parts).length) return event.iterator();
+  const step = seconds * (rule.interval || 1);
+  const skipped = Math.floor((earliest / 1000 - start.toUnixTime()) / step);
+  if (skipped <= 0) return event.iterator();
+  if (rule.count && skipped >= rule.count) return null;
+  const anchor = start.clone();
+  anchor.fromUnixTime(start.toUnixTime() + skipped * step);
+  if (rule.until && anchor.compare(rule.until) > 0) return null;
+  if (rule.count) {
+    const remaining = rule.clone();
+    remaining.count -= skipped;
+    rules[0].setValue(remaining);
+  }
+  return event.iterator(anchor);
+}
+
 function agenda(text, now) {
   const ICAL = require('ical.js');
   const root = new ICAL.Component(ICAL.parse(text));
   if (root.name !== 'vcalendar') throw Error('Expected iCalendar');
   const until = Math.floor((now + TR) / DAY) * DAY - TR + 7 * DAY;
+  let partial = false;
   const rows = [], overrides = new Map(), masters = [];
   const zone = root.getFirstPropertyValue('x-wr-timezone');
   for (const entry of root.getAllSubcomponents('vevent')) {
@@ -67,19 +93,26 @@ function agenda(text, now) {
       excluded.add(timestamp(ex.recurrenceId, ex.component.getFirstProperty('recurrence-id').getParameter('tzid') || zone));
       if (ex.startDate) add(ex, ex.startDate, ex.endDate);
     }
-    const it = event.iterator();
+    const duration = event.duration.toSeconds() * 1000;
+    const it = recurrenceIterator(event, now - duration);
+    if (!it) continue;
     const tz = event.component.getFirstProperty('dtstart').getParameter('tzid') || zone;
-    for (let count = 0; count < 25000; count++) {
+    const first = rows.length;
+    let count = 0;
+    for (; count < 25000; count++) {
       const date = it.next();
       if (!date || date.toUnixTime() * 1000 > until + DAY) break;
-      if (date.toUnixTime() * 1000 < now - DAY - event.duration.toSeconds() * 1000) continue;
+      if (date.toUnixTime() * 1000 < now - DAY - duration) continue;
       if (excluded.has(timestamp(date, tz))) continue;
       const occurrence = event.getOccurrenceDetails(date);
       add(event, date, occurrence.endDate);
+      // Later occurrences from this series cannot enter the first 100.
+      if (rows.length - first >= 101) break;
     }
+    if (count === 25000 && it.next()) partial = true;
   }
   rows.sort((a, b) => a.start - b.start || a.end - b.end);
-  return { time: now, rows: rows.slice(0, 100), more: rows.length > 100 };
+  return { time: now, rows: rows.slice(0, 100), more: rows.length > 100, partial };
 }
 
 // Keep recurrence expansion off the HTTP event loop and bound its work.

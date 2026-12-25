@@ -716,7 +716,7 @@ h2 {
   -webkit-flex: 1;
   text-align: left;
 }
-#warning {
+#tab-conflict, #warning {
   position: fixed;
   left: 0;
   bottom: 0;
@@ -1569,7 +1569,7 @@ html[data-theme='light'] {
 [data-theme='light'] #place-status {
   color: #a32140;
 }
-#warning {
+#tab-conflict, #warning {
   color: white;
 }
 @media (hover: hover) {
@@ -2031,3 +2031,5 @@ body.station { overflow:hidden; background:#000; color:#f5f5f7; }
 [data-night-tint] .option input { accent-color:var(--night-accent); }
 [data-night-tint] .card { background:linear-gradient(140deg,rgba(255,255,255,.12),rgba(255,255,255,.045)),rgba(0,0,0,.16); }
 [data-night-tint] .flip-face i { background:var(--night-panel); }
+
+#tab-conflict button { margin: 3px; padding: 5px 10px; background: #fff; color: #171717; }

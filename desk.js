@@ -240,7 +240,7 @@ window.createDesk = function (ui) {
     status();
   }
   function sync() {
-    if (!token || busy || conflict || (ui.locked() && !ui.inSync() && !ui.meta.dirty)) return;
+    if (!token || busy || conflict || !ui.current() || (ui.locked() && !ui.inSync() && !ui.meta.dirty)) return;
     busy = true;
     status();
     var rev = ui.meta.revision, session = token;
@@ -249,7 +249,7 @@ window.createDesk = function (ui) {
     var sent = ui.meta.dirty && typeof rev === 'number' ? JSON.parse(JSON.stringify(ui.snapshot())) : null;
     request(sent ? 'PUT' : 'GET', 'board', sent ? { revision: rev, data: sent } : null, function (code, doc) {
       busy = false;
-      if (session !== token) return;
+      if (session !== token || !ui.unchanged()) return status();
       error = '';
       if (code === 401) {
         forget();
@@ -386,7 +386,8 @@ window.createDesk = function (ui) {
           } catch (e) {}
         }
       } else {
-        feeds[key] = feeds[key] || {};
+        // A failed private fetch may be the first poll after an account switch.
+        feeds[key] = key === 'todoist' ? {} : feeds[key] || {};
         feeds[key].stale = true;
       }
       ui.refresh(card);
@@ -442,7 +443,8 @@ window.createDesk = function (ui) {
           esc(item.title || T('Başlıksız etkinlik')) + '</span></div>';
         count++;
       });
-      if (!count) body += '<div class="empty">' + T('Yaklaşan etkinlik yok.') + '</div>';
+      if (feed.partial) body += '<div class="empty">' + T('Tekrar sınırına ulaşıldı. Bazı etkinlikler gösterilemiyor.') + '</div>';
+      else if (!count) body += '<div class="empty">' + T('Yaklaşan etkinlik yok.') + '</div>';
     } else if (market) {
       body +=
         '<table class="quotes"><thead><tr><th>TL</th><th>' + T('Alış') + '</th><th>' + T('Satış') + '</th><th>' + T('Değişim') + '</th></tr></thead><tbody>';
@@ -543,6 +545,8 @@ window.createDesk = function (ui) {
     }
   });
   return {
+    paired: function () { return !!token; },
+    canAdopt: function () { return !busy && !conflict; },
     index: function () {
       return page;
     },

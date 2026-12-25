@@ -101,6 +101,11 @@
         <div id="content"></div>
       </section>
     </div>
+    <div id="tab-conflict" role="alert" hidden>
+      <span>Pano başka bir sekmede değişti.</span>
+      <button data-act="reload">Güncel panoyu aç</button>
+      <button data-act="use-tab">Diğer sürümü yedekle ve bu sekmeyi kaydet</button>
+    </div>
     <div id="warning" role="alert" hidden>
       Tarayıcı kaydedemiyor. Bu sayfayı yenilerseniz değişiklikleriniz kaybolabilir.
     </div>
@@ -116,6 +121,7 @@
     <script src="news.js"></script>
     <script src="desk.js"></script>
     <script src="standby.js"></script>
+    <script src="board-storage.js"></script>
     <script src="app.js"></script>
     <script>
       if (!window.smartDeskReady) document.getElementById('startup-error').hidden = false;

@@ -147,7 +147,7 @@
       if (!isFinite(server) || end < start || end - start > 5000) return;
       // HTTP Date has one-second resolution. Ignore small rounding differences.
       var offset = Math.round((server + 500 - (start + end) / 2) / 1000) * 1000;
-      if (Math.abs(offset - (state.clockOffset || 0)) <= 2000) return;
+      if (typeof state.clockOffset === 'number' && Math.abs(offset - state.clockOffset) <= 2000) return;
       state.clockOffset = offset;
       save();
       if (weatherFailed) refreshWeatherAt = 0;
@@ -168,7 +168,7 @@
   function monthStart(d, offset) {
     return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + offset, 1));
   }
-  var storageKey = 'smartdesk.v2', desk, previousSnapshot;
+  var store, desk, previousSnapshot, weatherCache = {};
   var state = {
     clock: true,
     seconds: false,
@@ -196,17 +196,41 @@
     }
     persist();
   }
+  function storageStatus(status) {
+    if (status !== 'error') el('tab-conflict').hidden = status !== 'conflict';
+    el('warning').hidden = status !== 'error';
+  }
   function persist() {
+    if (store) store.save(JSON.stringify(state));
+    else storageStatus('error');
+  }
+  function writeWeather() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-      el('warning').hidden = true;
-    } catch (e) {
-      el('warning').hidden = false;
-    }
+      localStorage.setItem('smartdesk.weather', JSON.stringify(weatherCache));
+      return true;
+    } catch (e) { el('warning').hidden = false; return false; }
   }
   try {
-    var stored = JSON.parse(localStorage.getItem(storageKey) || localStorage.getItem('smartdesk.v1'));
+    store = window.SmartBoardStorage.boardStore(localStorage,
+      window.SmartBoardStorage.serializeWrites(window.indexedDB), storageStatus);
+    var stored = JSON.parse(store.read());
     if (stored && (Array.isArray(stored.pages) || Array.isArray(stored.cards))) state = stored;
+    // Unpaired legacy timers originated on this device and used its raw clock.
+    // Paired legacy boards carry no origin offset; retain their stored epoch.
+    var paired = localStorage.getItem('smartdesk.device');
+    ['focus', 'watch'].forEach(function (id) {
+      var timer = state[id];
+      if (!paired && timer && timer.start && !timer.corrected) {
+        timer.start += state.clockOffset || 0;
+        timer.corrected = true;
+      }
+    });
+    var cachedWeather = localStorage.getItem('smartdesk.weather');
+    weatherCache = cachedWeather ? JSON.parse(cachedWeather) : { weather: state.weather, solar: state.solar };
+    if (cachedWeather || (!state.weather && !state.solar) || writeWeather()) {
+      delete state.weather;
+      delete state.solar;
+    }
   } catch (e) {
     el('warning').hidden = false;
   }
@@ -277,10 +301,38 @@
     el:el, svg:svg, escape:escapeText, time:measureTime, now:timestamp, today:trDate,
     show:show, close:close, heading:heading, button:button, refresh:refresh, render:render,
     meta:state.sync, snapshot:sharedState, replace:replaceBoard, persist:persist,
+    current:function () { return store && store.current(); },
+    unchanged:function () { return store && store.unchanged(); },
     inSync:function () { return currentDialog === 'sync'; },
     locked:function () { return !!(currentDialog || drag); }
   });
   persist();
+  window.addEventListener('storage', function (event) {
+    if (!store || event.key !== 'smartdesk.v2' || store.unchanged()) return;
+    // Keep an open editor's indices and text attached to the board it opened.
+    if (currentDialog || drag || store.pending() || !desk.canAdopt() ||
+        !el('tab-conflict').hidden || !el('warning').hidden || !event.newValue) {
+      storageStatus('conflict');
+      return;
+    }
+    try {
+      var updated = JSON.parse(store.read()), meta = state.sync;
+      Object.keys(meta).forEach(function (key) { delete meta[key]; });
+      Object.keys(updated.sync || {}).forEach(function (key) { meta[key] = updated.sync[key]; });
+      state = updated;
+      state.sync = meta;
+      previousSnapshot = JSON.stringify(sharedState());
+      prayerMinute = skyMinute = undefined;
+      retryAt = 0;
+      render();
+    } catch (e) { storageStatus('error'); }
+  });
+  window.addEventListener('beforeunload', function (event) {
+    if (store && store.pending()) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  });
   function pageCards() { return state.pages[desk.index()]; }
   // A partially cached station module must not block access to the classic board.
   var station = null;
@@ -754,8 +806,8 @@
     var palette = window.SmartSky
       ? window.SmartSky.palette(
           ts / 1000,
-          dynamicSky() ? state.weather : null,
-          state.solar,
+          dynamicSky() ? weatherCache.weather : null,
+          weatherCache.solar,
           appearance(), nightChoice()
         )
       : null;
@@ -795,14 +847,14 @@
         w.relative_humidity_2m > 100 ||
         Math.abs(w.time * 1000 - timestamp()) > 3600000;
       if (!weatherFailed) {
-        state.weather = w;
+        weatherCache.weather = w;
         if (data.daily && Array.isArray(data.daily.sunrise) && Array.isArray(data.daily.sunset)) {
-          state.solar = { sunrise: data.daily.sunrise, sunset: data.daily.sunset };
+          weatherCache.solar = { sunrise: data.daily.sunrise, sunset: data.daily.sunset };
         }
         if (data.daily && Array.isArray(data.daily.time) && data.daily.time.length) {
-          state.forecast = data.daily;
+          weatherCache.forecast = data.daily;
         }
-        save();
+        writeWeather();
       }
       if (currentDialog === 'forecast') el('content').innerHTML = weeklyForecast();
       paintSky();
@@ -816,7 +868,7 @@
     return (trDate() === date ? '' : date.split('-').reverse().join('.') + ' ') + clockTime(d);
   }
   function weeklyForecast() {
-    var daily = state.forecast, rows = '', sun = '';
+    var daily = weatherCache.forecast, rows = '', sun = '';
     var today = trDate(), last = trDate(6);
     function reading(field, i) {
       var value = daily[field] && daily[field][i];
@@ -851,7 +903,7 @@
     var controls = '<div class="row-buttons"><button class="forecast-open" data-act="forecast" aria-haspopup="dialog" title="' +
       T('7 günlük tahmin') + '">' + (english ? 'Details' : 'Detay') + '</button>' +
       button('weather-refresh', 'reset', T('Hava durumunu yenile'), 0, weatherBusy) + '</div>',
-      w = state.weather;
+      w = weatherCache.weather;
     if (!w)
       return (
         heading('weather', 'Pendik', controls) +
@@ -901,7 +953,7 @@
     );
   }
   function elapsed(timer) {
-    return timer.elapsed + (timer.start ? Math.max(0, Date.now() - timer.start) : 0);
+    return timer.elapsed + (timer.start ? Math.max(0, timestamp() - timer.start) : 0);
   }
   function counter(id) {
     var timer = state[id],
@@ -927,6 +979,11 @@
       total = elapsed(timer) / 1000;
     var seconds = id === 'focus' ? Math.ceil(timer.minutes * 60 - total) : Math.floor(total);
     if (id === 'focus' && seconds <= 0) {
+      // Do not publish an expiry from a newly paired device before its first clock sample.
+      if (typeof state.clockOffset !== 'number' && desk && desk.paired()) {
+        if (display) display.textContent = '—';
+        return;
+      }
       timer.start = timer.elapsed = 0;
       timer.finished = true;
       save();
@@ -1469,8 +1526,14 @@
       return desk.action(action, v);
     if (action.indexOf('news-') === 0) return news.action(action, i);
     switch (action) {
+      case 'use-tab':
+        if (store && !el('tab-conflict').hidden) {
+          desk.changed();
+          store.save(JSON.stringify(state), true);
+        }
+        break;
       case 'language':
-        if (el('warning').hidden || window.confirm(T('Kaydedilemeyen değişiklikler kaybolabilir. Sayfa yenilensin mi?')))
+        if ((el('tab-conflict').hidden && el('warning').hidden) || window.confirm(T('Kaydedilemeyen değişiklikler kaybolabilir. Sayfa yenilensin mi?')))
           window.SmartLang.change(v);
         break;
       case 'design':
@@ -1503,7 +1566,7 @@
           window.alert(T('Çevrimdışı kopya doğrulanamadı. Bağlantı kurulunca tekrar dene.'));
           break;
         }
-        if (el('warning').hidden || window.confirm(T('Kaydedilemeyen değişiklikler kaybolabilir. Sayfa yenilensin mi?'))) {
+        if ((el('tab-conflict').hidden && el('warning').hidden) || window.confirm(T('Kaydedilemeyen değişiklikler kaybolabilir. Sayfa yenilensin mi?'))) {
           window.location.reload();
         }
         break;
@@ -1647,7 +1710,10 @@
         else if (timer.start) {
           timer.elapsed = elapsed(timer);
           timer.start = 0;
-        } else timer.start = Date.now();
+        } else {
+          timer.start = timestamp();
+          timer.corrected = true;
+        }
         save();
         refresh(v);
         break;

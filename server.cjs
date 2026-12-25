@@ -16,6 +16,7 @@ const files = new Map([
   ['/news.js', 'application/javascript; charset=utf-8'],
   ['/desk.js', 'application/javascript; charset=utf-8'],
   ['/standby.js', 'application/javascript; charset=utf-8'],
+  ['/board-storage.js', 'application/javascript; charset=utf-8'],
   ['/app.js', 'application/javascript; charset=utf-8'],
   ['/prayer-data.js', 'application/javascript; charset=utf-8'],
   ['/assets/clock.woff', 'font/woff'],

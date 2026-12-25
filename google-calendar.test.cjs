@@ -35,3 +35,28 @@ test('calendar covers seven Turkish dates, recurrence changes, exclusions, all-d
   assert.equal(rows[4].start, Date.parse('2026-06-16T09:30:00Z'));
   await assert.rejects(parseCalendar('invalid', now));
 });
+
+const now = Date.parse('2026-06-14T07:04:00Z');
+function series(rule, extra = []) {
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:series',
+    'DTSTART:20230101T080000Z', 'DTEND:20230101T081500Z', rule, ...extra,
+    'SUMMARY:Meeting', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+}
+
+test('a years-old hourly series includes ongoing instances and honors exclusions', async () => {
+  const result = await parseCalendar(series('RRULE:FREQ=HOURLY', ['EXDATE:20260614T080000Z']), now);
+  assert.equal(result.rows.length, 100);
+  assert.equal(result.rows[0].start, Date.parse('2026-06-14T07:00:00Z'));
+  assert.equal(result.rows[1].start, Date.parse('2026-06-14T09:00:00Z'));
+  assert.equal(result.more, true);
+});
+
+test('the calendar reports overflow only after the hundredth eligible instance', async () => {
+  for (const count of [100, 101]) {
+    const text = series('RRULE:FREQ=HOURLY;COUNT=' + count).replaceAll('20230101', '20260614');
+    const result = await parseCalendar(text, now);
+    assert.equal(result.rows.length, 100);
+    assert.equal(result.more, count === 101);
+    assert.equal(result.rows[99].start, result.rows[0].start + 99 * 3600000);
+  }
+});

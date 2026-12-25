@@ -245,22 +245,21 @@ async function api(req, res, url, host) {
       }
     }
     if (url === '/api/room' && method === 'GET') return send(200, { reading: read('sensor', null) });
-    if (url === '/api/gcal' && method === 'GET') {
-      const address = read('gcal')?.url;
-      if (!address) {
-        delete caches.gcal;
+    if (method === 'GET' && (url === '/api/gcal' || url === '/api/todoist')) {
+      const isCalendar = url === '/api/gcal';
+      const service = isCalendar ? 'gcal' : 'todoist';
+      const field = isCalendar ? 'url' : 'token';
+      const credential = read(service)?.[field];
+      if (!credential) {
+        delete caches[service];
         return send(200, { setup: true });
       }
-      const account = digest(address);
-      if (caches.gcal?.account !== account) caches.gcal = { account };
-      const feed = await cached('gcal', 300000, () => calendar(address));
-      if (read('gcal')?.url !== address) return send(200, { setup: true });
+      const account = digest(credential);
+      if (caches[service]?.account !== account) caches[service] = { account };
+      const feed = await cached(service, isCalendar ? 300000 : 60000,
+        () => isCalendar ? calendar(credential) : todoist(credential));
+      if (read(service)?.[field] !== credential) return send(200, { setup: true });
       return send(200, feed);
-    }
-    if (url === '/api/todoist' && method === 'GET') {
-      const key = read('todoist')?.token;
-      if (!key) return send(200, { setup: true });
-      return send(200, await cached('todoist', 60000, () => todoist(key)));
     }
     send(405);
   } catch (e) {
