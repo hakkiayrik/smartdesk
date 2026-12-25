@@ -506,27 +506,24 @@ window.createDesk = function (ui) {
     function number(n) {
       return String(Math.round(n * 10) / 10).replace('.', english ? '.' : ',');
     }
-    return (
-      ui.heading('humidity', T('Oda iklimi'), ui.button('room', 'plus', T('Ölçüm gir'), 0)) +
-      '<div class="room-body">' +
-      (r
-        ? '<div class="readings"><div><strong>' +
-          (r.temperature == null ? '—' : number(r.temperature) + '°') +
-          '</strong><small>' + T('Sıcaklık') + '</small></div>' +
-          '<div><strong>' + (english ? '' : '%') +
-          number(r.value == null ? r.humidity : r.value) + (english ? '%' : '') +
-          '</strong><small>' + T('Nem') + '</small></div></div>' +
-          '<span>' +
-          text +
-          ' · ' +
-          ui.time(r.time) +
-          '</span>'
-        : svg('humidity', 36) +
-          '<span>' +
-          (token ? T('Xiaomi ölçümü bekleniyor') : T('Henüz ölçüm yok')) +
-          '</span>') +
-      '<button class="room-edit" data-act="room">' + T('Ölçüm gir') + '</button></div>'
-    );
+    var temp = r && r.temperature;
+    var humidity = r && (r.value == null ? r.humidity : r.value);
+    var ticks = '';
+    for (var i = 0; i <= 20; i++)
+      ticks += '<path d="M100 17v5" transform="rotate(' + (i * 9 - 90) + ' 100 97)"/>';
+    var marker = temp == null ? '' : '<circle cx="100" cy="9" r="4" fill="currentColor" ' +
+      'transform="rotate(' + (Math.max(0, Math.min(40, temp)) * 4.5 - 90) + ' 100 97)"/>';
+    var status = r ? text + ' · ' + ui.time(r.time) :
+      token ? T('Xiaomi ölçümü bekleniyor') : T('Henüz ölçüm yok');
+    return ui.heading('humidity', T('Oda iklimi'), ui.button('room', 'plus', T('Ölçüm gir'), 0)) +
+      '<div class="room-body"><div class="room-gauge">' +
+      '<svg viewBox="0 0 200 103" fill="none" stroke="currentColor" aria-hidden="true">' +
+      '<path d="M12 97a88 88 0 0 1 176 0"/><g opacity=".6">' + ticks + '</g>' + marker + '</svg>' +
+      '<strong aria-label="' + T('Sıcaklık') + '">' + (temp == null ? '—' : number(temp) + '°') +
+      '</strong></div>' + (humidity == null ? '' : '<span>' + T('Nem') + ' ' +
+        (english ? number(humidity) + '%' : '%' + number(humidity)) + '</span>') +
+      '<span class="source">' + status + '</span>' +
+      '<button class="room-edit" data-act="room">' + T('Ölçüm gir') + '</button></div>';
   }
   setInterval(function () {
     if (!document.hidden) {

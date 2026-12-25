@@ -21,6 +21,8 @@ const files = new Map([
   ['/prayer-data.js', 'application/javascript; charset=utf-8'],
   ['/assets/clock.woff', 'font/woff'],
   ['/assets/Outfit-LICENSE.txt', 'text/plain; charset=utf-8'],
+  ['/assets/alpine-day.jpg', 'image/jpeg'],
+  ['/assets/alpine-night.jpg', 'image/jpeg'],
   ['/assets/icon.png', 'image/png']
 ]);
 const local = (url) => path.join(__dirname, url === '/' ? 'index.html' : url);
@@ -40,7 +42,7 @@ function dashboard() {
     .replace('<link rel="stylesheet" href="style.css" />', () => '<style>' + source('/style.css') + '</style>')
     .replace(/<script src="([\w-]+\.js)"><\/script>/g, (_, name) =>
       '<script>\n' + source('/' + name).replace(/<\/script/gi, '<\\/script') + '\n</script>');
-  const offline = ['/', '/assets/icon.png', '/assets/clock.woff', '/assets/Outfit-LICENSE.txt'];
+  const offline = ['/', '/assets/alpine-day.jpg', '/assets/alpine-night.jpg', '/assets/icon.png', '/assets/clock.woff', '/assets/Outfit-LICENSE.txt'];
   release = {
     revision, page,
     fresh: page.replace(' manifest="smartdesk.manifest"', ''),

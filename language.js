@@ -12,6 +12,9 @@
     "Pembe": "Pink",
     "Mavi": "Blue",
     "Saat": "Clock",
+    "Arka plan": "Wallpaper",
+    "Manzara": "Landscape",
+    "Gradyan": "Gradient",
     "Takvim": "Calendar",
     "Yapılacaklar": "Tasks",
     "Notlarım": "Notes",
@@ -342,7 +345,7 @@
   document.documentElement.lang = lang;
   // Run before app.js inserts dashboard content.
   if (lang === 'en') {
-    var nodes = document.body.querySelectorAll('button, nav, div, span, strong, p, a');
+    var nodes = document.body.querySelectorAll('button, nav, div, span, strong, p, a, section');
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
       if (!node.children.length && node.textContent.trim()) node.textContent = text(node.textContent.trim());

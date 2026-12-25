@@ -33,44 +33,37 @@
             <rect x="18" y="18" width="12" height="12" rx="3.5" /></svg
           >SmartDesk
         </h1>
-        <button
-          class="glass music"
-          data-act="music"
-          aria-label="Mac müzik kontrolü"
-          title="Mac müzik kontrolü"
-        >
-          <span data-icon="music"></span>
-        </button>
-        <button class="glass" data-act="reload" aria-label="Sayfayı yenile" title="Sayfayı yenile">
-          <span data-icon="reload"></span>
-        </button>
       </div>
-      <nav aria-label="Pano araçları">
-        <button class="glass add" data-act="library" aria-label="Widget ekle">
-          <span data-icon="plus"></span><span class="add-label">Widget ekle</span>
-        </button>
-        <button class="glass" data-act="layout" aria-label="Panoyu düzenle" title="Panoyu düzenle">
-          <span data-icon="sliders"></span>
-        </button>
-        <button class="glass" id="expand" data-act="expand" aria-label="Tam ekran" title="Tam ekran">
-          <span data-icon="expand"></span>
-        </button>
-      </nav>
+      <div class="wallpapers" role="group" aria-label="Arka plan">
+        <button class="swatch landscape" data-act="wallpaper" data-val="landscape" aria-label="Manzara" title="Manzara"><span data-icon="check"></span></button>
+        <button class="swatch gradient" data-act="wallpaper" data-val="gradient" aria-label="Gradyan" title="Gradyan"><span data-icon="check"></span></button>
+        <span class="wallpaper-label">Arka plan</span>
+      </div>
     </header>
     <main id="board">
-      <div id="hero">
-        <div id="clock">
-          <time id="digits"></time>
-          <div id="date"></div>
-        </div>
-      </div>
+      <section id="hero" aria-label="Saat">
+        <div id="clock"><div id="date"></div><time id="digits"></time></div>
+      </section>
       <div id="page-bar">
         <div id="pages" role="group" aria-label="Panolar">
           <button data-act="page" data-val="0" aria-pressed="true">Ana Pano</button>
           <button data-act="page" data-val="1" aria-pressed="false">Çalışma</button>
           <button data-act="page" data-val="2" aria-pressed="false">Ev</button>
         </div>
-        <button id="sync" data-act="sync" aria-label="Sunucuya bağlan"></button>
+        <nav aria-label="Pano araçları">
+          <button class="glass" data-act="music" aria-label="Mac müzik kontrolü" title="Mac müzik kontrolü"><span data-icon="music"></span></button>
+          <button id="sync" data-act="sync" aria-label="Sunucuya bağlan"></button>
+          <button class="glass" data-act="reload" aria-label="Sayfayı yenile" title="Sayfayı yenile">
+            <span data-icon="reload"></span>
+          </button>
+          <button class="glass" id="expand" data-act="expand" aria-label="Tam ekran" title="Tam ekran">
+            <span data-icon="expand"></span>
+          </button>
+          <button class="glass add" data-act="library" aria-label="Widget ekle">
+            <span data-icon="plus"></span><span class="add-label">Widget ekle</span>
+          </button>
+          <button class="glass" data-act="layout" aria-label="Görünüm ayarları" title="Görünüm ayarları"><span data-icon="sliders"></span></button>
+        </nav>
       </div>
       <button id="station-clock" class="station-only" data-act="dial" type="button">
         <svg id="analog" viewBox="0 0 300 300" aria-hidden="true"></svg>

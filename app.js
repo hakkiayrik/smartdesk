@@ -172,7 +172,8 @@
   var state = {
     clock: true,
     seconds: false,
-    cards: ['calendar', 'tasks', 'notes'],
+    pages: [['calendar','weather','humidity','tasks','focus','notes'],
+      ['tasks','notes','focus','todoist'], ['prayer','humidity','markets']],
     tasks: [
       { text: 'Günü planla', done: true, sample: true },
       { text: 'Sunumu hazırla', done: false, sample: true },
@@ -372,61 +373,12 @@
 
   function sizeBoard() {
     if (inStation()) return station.size();
-    var w = window.innerWidth, h = window.innerHeight;
-    var header = document.querySelector('header').offsetHeight;
-    h -= el('page-bar').offsetHeight;
-    var columns = w > 880 ? 3 : w > 610 ? 2 : 1;
-    var rows = cardRows(columns);
-    var compact = w >= 744 && rows.length >= 2;
-    var hero, font, cardHeight;
-    if (compact) {
-      var portrait = w <= 880;
-      var inset = homeScreen ? 16 : 0;
-      var top = portrait
-        ? Math.max(116, Math.floor(h * 0.135)) + inset
-        : Math.max(114 + inset, Math.min(Math.floor(h * 0.205) + inset, h - 536));
-      hero = state.clock ? top - header : 22;
-      var left = document.querySelector('.brand').getBoundingClientRect().right;
-      var right = document.querySelector('nav').getBoundingClientRect().left;
-      var space = 2 * Math.min(w / 2 - left, right - w / 2) - 24;
-      space = Math.max(space, 142);
-      var maxSize = portrait ? (top - inset) * 0.53 : Math.min(132, (top - inset - 53) / 1.15);
-      font = Math.min(maxSize, space / (state.seconds ? 4.5 : 3));
-      var available = h - header - hero - 10;
-      var perRow = Math.floor(available / rows.length);
-      // Let longer dashboards scroll instead of shrinking touch targets.
-      cardHeight = Math.min(356, Math.max(187, perRow - (perRow < 246 ? 10 : 14)));
-      el('clock').style.top = inset + (top - inset) * 0.49 - header + 'px';
-    } else {
-      if (w > 880) {
-        cardHeight = Math.max(280, Math.min(390, Math.round(h * 0.415)));
-        hero = Math.max(235, Math.round(h * 0.94) - cardHeight - header);
-        font = Math.min(246, hero * 0.61, w * 0.2);
-      } else if (w > 610) {
-        cardHeight = Math.min(345, Math.max(278, Math.floor((h * 0.645 - 36) / 2)));
-        hero = Math.max(205, Math.round(h * 0.355) - header);
-        font = Math.min(132, hero * 0.49);
-      } else {
-        cardHeight = 316;
-        hero = 204;
-        font = Math.min(112, w * 0.24);
-      }
-      el('clock').style.top = w > 880 ? '48%' : '';
-      if (!state.clock) hero = 22;
-      if (columns > 1 && rows.length === 1) {
-        cardHeight = Math.max(cardHeight, Math.floor(h - header - hero - 36));
-      }
-    }
-    el('board').className = (compact ? 'compact' : '') + (cardHeight < 232 ? ' dense' : '');
-    el('hero').style.height = hero + 'px';
-    el('clock').hidden = !state.clock;
-    if (!compact && state.seconds) font *= 0.81;
-    el('digits').style.fontSize = Math.floor(font) + 'px';
-    rows.forEach(function (row) {
+    var columns = window.innerWidth > 880 ? 3 : window.innerWidth > 610 ? 2 : 1;
+    el('hero').hidden = !state.clock;
+    el('digits').className = state.seconds ? 'with-seconds' : '';
+    cardRows(columns).forEach(function (row) {
       row.forEach(function (id) {
-        var card = el('card-' + id);
-        card.setAttribute('data-columns', row.length);
-        card.style.height = cardHeight + 'px';
+        el('card-' + id).setAttribute('data-columns', row.length);
       });
     });
     var month = el('month');
@@ -633,11 +585,11 @@
     var dates = scheduleFor(p.district),
       times = dates[key(now)],
       next = -1;
-    if (!times && updating) return out + '<div class="empty" role="status">' + T('Vakitler alınıyor…') + '</div>';
+    if (!times && updating) return out + '<div class="empty widget-state" role="status">' + svg('prayer', 46) + T('Vakitler alınıyor…') + '</div>';
     if (!times)
       return (
         out +
-        '<div class="empty"><p class="hint">' + T('Bugünün vakitleri alınamadı.') + '</p><button class="primary" data-act="location">' + T('Vakitleri güncelle') + '</button></div>'
+        '<div class="empty widget-state">' + svg('prayer', 46) + '<p class="hint">' + T('Bugünün vakitleri alınamadı.') + '</p><button class="primary" data-act="location">' + T('Vakitleri güncelle') + '</button></div>'
       );
     var time = clockTime(now);
     out += '<div class="prayer-grid">';
@@ -760,6 +712,13 @@
     if (code >= 95) return T('Gök gürültülü');
     return T('Hava durumu');
   }
+  function displayWallpaper() {
+    var selected = state.wallpaper === 'gradient' ? 'gradient' : 'landscape';
+    document.documentElement.setAttribute('data-wallpaper', selected);
+    var choices = document.querySelectorAll('[data-act="wallpaper"]');
+    for (var i = 0; i < choices.length; i++)
+      choices[i].setAttribute('aria-pressed', String(choices[i].getAttribute('data-val') === selected));
+  }
   function dynamicSky() {
     return state.dynamicSky !== false;
   }
@@ -818,7 +777,6 @@
     if (palette) {
       applyNightTint(palette.mode);
       document.documentElement.setAttribute('data-theme', palette.mode);
-      el('digits').style.backgroundColor = palette.clockTint || '';
       document.querySelector('meta[name="theme-color"]').setAttribute('content', palette.chrome);
     }
   }
@@ -906,20 +864,20 @@
       w = weatherCache.weather;
     if (!w)
       return (
-        heading('weather', 'Pendik', controls) +
-        '<div class="empty">' +
+        heading('weather', names.weather, controls) +
+        '<div class="empty widget-state">' + svg('weather', 52) +
         (weatherFailed ? T('Hava durumu alınamadı.') : T('Hava durumu alınıyor…')) +
         '</div>'
       );
     var sky = window.SmartSky;
     return (
-      heading('pin', 'Pendik', controls) +
+      heading('weather', names.weather, controls) +
       '<div class="weather-body"><div class="conditions">' +
       (sky && sky.illustration ? sky.illustration(w) : '') +
       '<strong>' +
       Math.round(w.temperature_2m) +
       '°</strong><div>' +
-      weatherDescription(w.weather_code) +
+      'Pendik<small>' + weatherDescription(w.weather_code) + '</small>' +
       '<small>' + T('Hissedilen') + ' ' +
       Math.round(w.apparent_temperature) +
       '°</small></div></div>' +
@@ -1015,6 +973,7 @@
     if (id === 'focus' || id === 'watch') updateCounter(id);
   }
   function render() {
+    displayWallpaper();
     var html = '';
     var visible = (station && station.display(state.pages)) || pageCards();
     visible.forEach(function (id) {
@@ -1071,7 +1030,9 @@
     if (lastDate !== key(now)) {
       if (monthName(viewed) === monthName(previous)) viewed = monthStart(now, 0);
       lastDate = key(now);
-      el('date').textContent = formatted(now);
+      var month = months[now.getUTCMonth()], day = days[now.getUTCDay()];
+      el('date').textContent = english ? day + ', ' + month + ' ' + now.getUTCDate()
+        : now.getUTCDate() + ' ' + month + ' ' + day;
       refresh('calendar');
     }
     updateCounter('focus');
@@ -1184,7 +1145,7 @@
     if (state.clock) {
       out +=
         '<div class="row">' +
-        rowLabel('clock', T('Üst bölüm')) +
+        rowLabel('clock') +
         '<div class="row-buttons">' +
         button('remove', 'minus', T('Saati kaldır'), 'clock') +
         '</div></div>';
@@ -1345,7 +1306,7 @@
     else {
       if (editIndex < 0) {
         var scroller = el(cardId + '-list');
-        scroller.scrollTop = cardId === 'notes' ? 0 : scroller.scrollHeight;
+        if (scroller) scroller.scrollTop = cardId === 'notes' ? 0 : scroller.scrollHeight;
       }
       close();
     }
@@ -1582,6 +1543,12 @@
       case 'apply-location':
         applyLocation();
         break;
+      case 'wallpaper':
+        if (v !== 'landscape' && v !== 'gradient') break;
+        state.wallpaper = v;
+        displayWallpaper();
+        save();
+        break;
       case 'night-tint':
         if (!Object.prototype.hasOwnProperty.call(nightThemes, v)) break;
         state.darkTint = v;
@@ -1627,9 +1594,8 @@
         save();
         close();
         render();
-        if (v === 'clock') window.scrollTo(0, 0);
-        else if (el('card-' + v).getBoundingClientRect().bottom > window.innerHeight)
-          el('card-' + v).scrollIntoView(false);
+        var added = el(v === 'clock' ? 'hero' : 'card-' + v);
+        if (added.getBoundingClientRect().bottom > window.innerHeight) added.scrollIntoView(false);
         break;
       case 'remove':
         if (v === 'clock') state.clock = false;
