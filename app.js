@@ -727,8 +727,38 @@
     if (code >= 95) return T('Gök gürültülü');
     return T('Hava durumu');
   }
+  var wallpapers = {
+    landscape: { label: 'Dağ gölü', image: 'alpine' },
+    coast: { label: 'Sakin koy', image: 'coast' },
+    forest: { label: 'Sisli orman', image: 'forest' },
+    dunes: { label: 'Kum tepeleri', image: 'dunes' },
+    silk: { label: 'İpek gradyan', image: 'silk' },
+    stars: { label: 'Yıldızlı ufuk' },
+    gradient: { label: 'Gradyan' }
+  };
+  function wallpaperChoice() {
+    return Object.prototype.hasOwnProperty.call(wallpapers, state.wallpaper) ? state.wallpaper : 'landscape';
+  }
+  function wallpaperPicker() {
+    var out = '<p class="hint">' + T('Arka plan açık ve koyu temaya uyum sağlar.') + '</p>' +
+      '<div class="wallpaper-grid">';
+    Object.keys(wallpapers).forEach(function (id) {
+      var item = wallpapers[id];
+      out += '<button class="wallpaper-choice" data-act="wallpaper" data-val="' + id +
+        '" aria-pressed="' + (wallpaperChoice() === id) + '">' +
+        '<span class="wallpaper-pair" aria-hidden="true">';
+      ['day', 'night'].forEach(function (tone) {
+        out += '<span class="wallpaper-sample sample-' + id + ' sample-' + tone + '"' +
+          (item.image ? ' style="background-image:url(assets/' + item.image + '-' + tone + '.jpg)"' : '') +
+          '><small>' + T(tone === 'day' ? 'Gündüz' : 'Gece') + '</small></span>';
+      });
+      out += '</span><span class="wallpaper-caption">' + T(item.label) + svg('check', 18) + '</span></button>';
+    });
+    show('wallpapers', T('Arka plan'), out + '</div><div class="actions">' +
+      '<button class="primary" data-act="close">' + T('Bitti') + '</button></div>');
+  }
   function displayWallpaper() {
-    var selected = state.wallpaper === 'gradient' ? 'gradient' : 'landscape';
+    var selected = wallpaperChoice();
     document.documentElement.setAttribute('data-wallpaper', selected);
     var choices = document.querySelectorAll('[data-act="wallpaper"]');
     for (var i = 0; i < choices.length; i++)
@@ -1558,8 +1588,11 @@
       case 'apply-location':
         applyLocation();
         break;
+      case 'wallpapers':
+        wallpaperPicker();
+        break;
       case 'wallpaper':
-        if (v !== 'landscape' && v !== 'gradient') break;
+        if (!Object.prototype.hasOwnProperty.call(wallpapers, v)) break;
         state.wallpaper = v;
         displayWallpaper();
         save();

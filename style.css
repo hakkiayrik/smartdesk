@@ -2059,20 +2059,10 @@ header h1 svg { width: 25px; height: 25px; margin-right: 9px; }
   display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
   padding: 3px 7px; border-radius: 30px; background: rgba(0,0,0,.39); color: #fff;
 }
-.swatch { position: relative; width: 50px; height: 39px; color: #fff; }
-.swatch:before {
-  content: ''; position: absolute; left: 3px; right: 3px; top: 6px; bottom: 6px;
-  border-radius: 8px; background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,.3);
-}
-.swatch.landscape:before { background-image: url('assets/alpine-night.jpg'); }
-[data-theme="light"] .swatch.landscape:before { background-image: url('assets/alpine-day.jpg'); }
-.swatch.gradient:before { background-image: linear-gradient(135deg,#206478,#272345 53%,#854eb4); }
-[data-theme="light"] .swatch.gradient:before { background-image: linear-gradient(135deg,#a0d8e9,#d6e0f6,#d2afed); }
-.swatch[aria-pressed="true"]:before { border-color: #e2e6ff; }
-.swatch span { position: relative; opacity: 0; text-shadow: 0 1px 3px #000; }
-.swatch[aria-pressed="true"] span { opacity: 1; }
-.swatch svg { width: 16px; height: 16px; filter: drop-shadow(0 1px 2px #192134); }
-.wallpaper-label { font-size: 13px; margin: 0 7px 0 9px; padding-left: 12px; border-left: 1px solid rgba(171,178,200,.42); }
+.wallpapers { min-height: 44px; padding: 0 15px; }
+.wallpapers > [data-icon] { display: block; line-height: 0; }
+.wallpapers svg { width: 18px; height: 18px; }
+.wallpaper-label { font-size: 13px; margin-left: 8px; }
 [data-theme="light"] .wallpapers { background: rgba(255,255,255,.65); color: #172b42; }
 
 body:not(.station) #hero {
@@ -2175,8 +2165,6 @@ body:not(.station) .room-body > .source { font-size: 12px; }
   header { padding: 13px 10px 0; }
   header h1 { font-size: 20px; }
   header h1 svg { display: inline-block; width: 22px; }
-  .swatch { width: 39px; }
-  .wallpaper-label { margin: 0 6px 0 4px; padding-left: 7px; }
   #board #page-bar { -webkit-flex-wrap: wrap; flex-wrap: wrap; padding-top: 0; }
   #page-bar nav { margin: 4px 0; }
   #page-bar nav .add { width: 38px; padding: 0; }
@@ -2186,4 +2174,99 @@ body:not(.station) .room-body > .source { font-size: 12px; }
   #hero #digits.with-seconds { font-size: 18vw; }
   #hero #date { font-size: 20px; }
   body:not(.station) #cards .card { height: 268px; }
+}
+
+[data-wallpaper="coast"] #scene:after {
+  content: ''; display: block; width: 100%; height: 100%;
+  background: linear-gradient(rgba(4,9,23,.10),rgba(3,10,25,.18)), url('assets/coast-night.jpg') center / cover no-repeat;
+}
+[data-theme="light"][data-wallpaper="coast"] #scene:after {
+  background-image: linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.04)), url('assets/coast-day.jpg');
+}
+
+[data-wallpaper="forest"] #scene:after {
+  content: ''; display: block; width: 100%; height: 100%;
+  background: linear-gradient(rgba(4,9,23,.10),rgba(3,10,25,.18)), url('assets/forest-night.jpg') center / cover no-repeat;
+}
+[data-theme="light"][data-wallpaper="forest"] #scene:after {
+  background-image: linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.04)), url('assets/forest-day.jpg');
+}
+
+[data-wallpaper="dunes"] #scene:after {
+  content: ''; display: block; width: 100%; height: 100%;
+  background: linear-gradient(rgba(4,9,23,.10),rgba(3,10,25,.18)), url('assets/dunes-night.jpg') center / cover no-repeat;
+}
+[data-theme="light"][data-wallpaper="dunes"] #scene:after {
+  background-image: linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.04)), url('assets/dunes-day.jpg');
+}
+
+[data-wallpaper="silk"] #scene:after {
+  content: ''; display: block; width: 100%; height: 100%;
+  background: linear-gradient(rgba(4,9,23,.10),rgba(3,10,25,.18)), url('assets/silk-night.jpg') center / cover no-repeat;
+}
+[data-theme="light"][data-wallpaper="silk"] #scene:after {
+  background-image: linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.04)), url('assets/silk-day.jpg');
+}
+
+[data-wallpaper="stars"] #scene:after {
+  content: ''; display: block; width: 100%; height: 100%;
+}
+[data-wallpaper="stars"] #scene:after, .sample-stars.sample-night {
+  background:
+    radial-gradient(circle at 6% 12%, #aaa4c4 0 1px, transparent 1.5px),
+    radial-gradient(circle at 19% 25%, #827c9d 0 1px, transparent 1.5px),
+    radial-gradient(circle at 35% 9%, #928aa9 0 1px, transparent 1.5px),
+    radial-gradient(circle at 49% 20%, #aaa1bf 0 1px, transparent 1.5px),
+    radial-gradient(circle at 66% 12%, #9187a8 0 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 23%, #aaa1bf 0 1px, transparent 1.5px),
+    radial-gradient(circle at 13% 56%, #9489ac 0 1px, transparent 1.5px),
+    radial-gradient(circle at 83% 63%, #a49bb8 0 1px, transparent 1.5px),
+    radial-gradient(ellipse 65% 65% at 78% 138%, rgba(184,170,219,.14) 99.5%, rgba(211,198,239,.27) 99.8%, transparent 100%),
+    radial-gradient(ellipse at 90% 120%, #71638f, #36304f 52%, #1b1a30 100%);
+}
+[data-theme="light"][data-wallpaper="stars"] #scene:after, .sample-stars.sample-day {
+  background:
+    radial-gradient(circle at 6% 12%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 19% 25%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 35% 9%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 49% 20%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 66% 12%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 23%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 13% 56%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 83% 63%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(ellipse 65% 65% at 78% 138%, rgba(164,143,193,.18) 99.5%, rgba(255,255,255,.65) 99.8%, transparent 100%),
+    radial-gradient(ellipse at 90% 120%, #b7acd3, #ded9ef 52%, #eff1fc 100%);
+}
+[data-wallpaper="stars"] #scene:after { opacity: 1; }
+.sample-gradient.sample-night { background: linear-gradient(130deg,#145e68,#202744 50%,#704089); }
+.sample-gradient.sample-day { background: linear-gradient(130deg,#a9dbe7,#d8e4f7,#d9bce8); }
+#dialog[data-view="wallpapers"] { max-width: 650px; }
+.wallpaper-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -5px; }
+.wallpaper-choice {
+  width: calc(50% - 10px); margin: 5px; padding: 4px;
+  border: 2px solid transparent; border-radius: 15px;
+  text-align: left; background: rgba(255,255,255,.07);
+}
+.wallpaper-choice[aria-pressed="true"] { border-color: #c7bcff; }
+.wallpaper-pair { display: -webkit-flex; display: flex; overflow: hidden; border-radius: 9px; }
+.wallpaper-sample {
+  position: relative; display: block; width: 50%; height: 95px;
+  background-size: cover; background-position: center;
+}
+.wallpaper-sample small {
+  position: absolute; bottom: 6px; left: 6px; padding: 3px 6px;
+  font-size: 10px; border-radius: 6px; color: white; background: rgba(0,0,0,.55);
+}
+.wallpaper-caption {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between;
+  min-height: 37px; padding: 5px 7px; font-size: 14px;
+}
+.wallpaper-caption svg { visibility: hidden; -webkit-flex: none; flex: none; }
+.wallpaper-choice[aria-pressed="true"] .wallpaper-caption svg { visibility: visible; }
+[data-theme="light"] .wallpaper-choice { background: rgba(255,255,255,.34); }
+[data-theme="light"] .wallpaper-choice[aria-pressed="true"] { border-color: #68549f; }
+@media (max-width: 410px) {
+  .wallpaper-sample { height: 76px; }
+  .wallpaper-caption { font-size: 12px; padding: 5px 3px; }
 }
