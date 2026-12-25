@@ -59,6 +59,24 @@ function dashboard() {
   };
   return release;
 }
+// no-cache makes browsers revalidate; validators let us answer 304 instead of resending.
+function sendFile(url, request, response) {
+  fs.stat(local(url), (missing, stat) => {
+    if (missing) return response.writeHead(404).end();
+    const tag = 'W/"' + stat.size + '-' + Math.floor(stat.mtimeMs) + '"';
+    const modified = stat.mtime.toUTCString();
+    response.setHeader('ETag', tag);
+    response.setHeader('Last-Modified', modified);
+    const known = request.headers['if-none-match'];
+    if (known ? known === tag : request.headers['if-modified-since'] === modified)
+      return response.writeHead(304).end();
+    fs.readFile(local(url), (error, data) => {
+      if (error) return response.writeHead(404).end();
+      response.writeHead(200, { 'Content-Type': files.get(url) });
+      response.end(data);
+    });
+  });
+}
 // Let older Safari clients use the server's TLS connection to the timetable service.
 async function liveData(url, response) {
   try {
@@ -113,11 +131,7 @@ const server = http.createServer((request, response) => {
       response.writeHead(503).end();
     }
   } else if (files.has(url)) {
-    fs.readFile(local(url), (error, data) => {
-      if (error) return response.writeHead(404).end();
-      response.writeHead(200, { 'Content-Type': files.get(url) });
-      response.end(data);
-    });
+    sendFile(url, request, response);
   } else response.writeHead(404).end();
 });
 const host = pairing.defaultHost();
