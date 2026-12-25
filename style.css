@@ -2213,27 +2213,27 @@ body:not(.station) .room-body > .source { font-size: 12px; }
 }
 [data-wallpaper="stars"] #scene:after, .sample-stars.sample-night {
   background:
-    radial-gradient(circle at 6% 12%, #aaa4c4 0 1px, transparent 1.5px),
-    radial-gradient(circle at 19% 25%, #827c9d 0 1px, transparent 1.5px),
-    radial-gradient(circle at 35% 9%, #928aa9 0 1px, transparent 1.5px),
-    radial-gradient(circle at 49% 20%, #aaa1bf 0 1px, transparent 1.5px),
-    radial-gradient(circle at 66% 12%, #9187a8 0 1px, transparent 1.5px),
-    radial-gradient(circle at 88% 23%, #aaa1bf 0 1px, transparent 1.5px),
-    radial-gradient(circle at 13% 56%, #9489ac 0 1px, transparent 1.5px),
-    radial-gradient(circle at 83% 63%, #a49bb8 0 1px, transparent 1.5px),
+    radial-gradient(circle at 6% 12%, #aaa4c4 0, #aaa4c4 1px, transparent 1.5px),
+    radial-gradient(circle at 19% 25%, #827c9d 0, #827c9d 1px, transparent 1.5px),
+    radial-gradient(circle at 35% 9%, #928aa9 0, #928aa9 1px, transparent 1.5px),
+    radial-gradient(circle at 49% 20%, #aaa1bf 0, #aaa1bf 1px, transparent 1.5px),
+    radial-gradient(circle at 66% 12%, #9187a8 0, #9187a8 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 23%, #aaa1bf 0, #aaa1bf 1px, transparent 1.5px),
+    radial-gradient(circle at 13% 56%, #9489ac 0, #9489ac 1px, transparent 1.5px),
+    radial-gradient(circle at 83% 63%, #a49bb8 0, #a49bb8 1px, transparent 1.5px),
     radial-gradient(ellipse 65% 65% at 78% 138%, rgba(184,170,219,.14) 99.5%, rgba(211,198,239,.27) 99.8%, transparent 100%),
     radial-gradient(ellipse at 90% 120%, #71638f, #36304f 52%, #1b1a30 100%);
 }
 [data-theme="light"][data-wallpaper="stars"] #scene:after, .sample-stars.sample-day {
   background:
-    radial-gradient(circle at 6% 12%, #fff 0 1px, transparent 1.5px),
-    radial-gradient(circle at 19% 25%, #fff 0 1px, transparent 1.5px),
-    radial-gradient(circle at 35% 9%, #fff 0 1px, transparent 1.5px),
-    radial-gradient(circle at 49% 20%, #fff 0 1px, transparent 1.5px),
-    radial-gradient(circle at 66% 12%, #fff 0 1px, transparent 1.5px),
-    radial-gradient(circle at 88% 23%, #fff 0 1px, transparent 1.5px),
-    radial-gradient(circle at 13% 56%, #fff 0 1px, transparent 1.5px),
-    radial-gradient(circle at 83% 63%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 6% 12%, #fff 0, #fff 1px, transparent 1.5px),
+    radial-gradient(circle at 19% 25%, #fff 0, #fff 1px, transparent 1.5px),
+    radial-gradient(circle at 35% 9%, #fff 0, #fff 1px, transparent 1.5px),
+    radial-gradient(circle at 49% 20%, #fff 0, #fff 1px, transparent 1.5px),
+    radial-gradient(circle at 66% 12%, #fff 0, #fff 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 23%, #fff 0, #fff 1px, transparent 1.5px),
+    radial-gradient(circle at 13% 56%, #fff 0, #fff 1px, transparent 1.5px),
+    radial-gradient(circle at 83% 63%, #fff 0, #fff 1px, transparent 1.5px),
     radial-gradient(ellipse 65% 65% at 78% 138%, rgba(164,143,193,.18) 99.5%, rgba(255,255,255,.65) 99.8%, transparent 100%),
     radial-gradient(ellipse at 90% 120%, #b7acd3, #ded9ef 52%, #eff1fc 100%);
 }
